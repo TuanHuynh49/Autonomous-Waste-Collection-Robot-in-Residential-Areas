@@ -1,0 +1,31 @@
+{
+  "name": "map_small_10x10",
+  "description": "Bản đồ khu dân cư mẫu 10x10 (0: đường, 1: nhà/tường, 2: khu nguy hiểm, 3: điểm tập kết, 4: trạm sạc)",
+  "grid": [
+    [4, 0, 0, 0, 1, 1, 0, 0, 0, 3],
+    [0, 1, 1, 0, 0, 0, 0, 1, 0, 0],
+    [0, 1, 1, 0, 2, 2, 0, 1, 0, 0],
+    [0, 0, 0, 0, 2, 0, 0, 0, 0, 0],
+    [1, 1, 0, 1, 1, 0, 1, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 1, 0, 0, 1, 1, 0, 2, 0],
+    [0, 0, 0, 0, 0, 1, 1, 0, 2, 0],
+    [0, 1, 0, 1, 0, 0, 0, 0, 0, 0],
+    [3, 0, 0, 0, 0, 1, 0, 0, 0, 4]
+  ],
+  "robots": [
+    {"id": "R1", "pos": [0, 1], "max_battery": 100, "max_capacity": 6},
+    {"id": "R2", "pos": [9, 8], "max_battery": 100, "max_capacity": 6}
+  ],
+  "trash": [
+    {"id": "T1", "pos": [1, 3], "amount": 2, "priority": 2},
+    {"id": "T2", "pos": [3, 7], "amount": 3, "priority": 1},
+    {"id": "T3", "pos": [5, 2], "amount": 2, "priority": 3},
+    {"id": "T4", "pos": [7, 4], "amount": 2, "priority": 1},
+    {"id": "T5", "pos": [8, 8], "amount": 3, "priority": 2}
+  ],
+  "dynamic_obstacles": [
+    {"id": "P1", "kind": "pedestrian", "pos": [5, 5]},
+    {"id": "V1", "kind": "vehicle", "pos": [3, 2]}
+  ]
+}
