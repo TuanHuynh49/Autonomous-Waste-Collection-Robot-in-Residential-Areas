@@ -72,7 +72,7 @@ description: "Actionable, dependency-ordered task list for Residential Pathfindi
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] Implement `bfs` using `collections.deque` with path reconstruction, `visited_order`, cost calculation, and docstring (data structures + complexity) in `waste_robot_sim/algorithms/uninformed.py` (enforcing `SearchResult.algorithm`, `SearchResult.path`, `SearchResult.visited_order`, `SearchResult.path_cost`, `SearchResult.nodes_expanded`, `SearchResult.runtime_ms` in `data-model.md`)
+- [X] T010 [US2] Implement `bfs` using `collections.deque` with path reconstruction, `visited_order`, cost calculation, and docstring (data structures + complexity) in `waste_robot_sim/algorithms/uninformed.py` (enforcing `SearchResult.algorithm`, `SearchResult.path`, `SearchResult.visited_order`, `SearchResult.path_cost`, `SearchResult.nodes_expanded`, `SearchResult.runtime_ms` in `data-model.md`)
 - [ ] T011 [US2] Implement iterative `dfs` using an explicit stack with cycle-safe `visited` set and docstring in `waste_robot_sim/algorithms/uninformed.py` (enforcing `SearchResult` fields in `data-model.md`)
 - [ ] T012 [US2] Implement `ucs` using `heapq` keyed by `(g_cost, counter, pos)` with `env.step_cost` terrain weights and docstring in `waste_robot_sim/algorithms/uninformed.py` (enforcing `SearchResult.path_cost` weighted-cost invariant in `data-model.md`)
 - [ ] T013 [US2] Connect BFS (`1`), DFS (`2`), and UCS (`3`) selectors and live search metric display (`Path Cost`, `Steps`, `Nodes Expanded`, `Runtime`) in `waste_robot_sim/ui/app.py` and `waste_robot_sim/ui/renderer.py`
@@ -93,7 +93,7 @@ description: "Actionable, dependency-ordered task list for Residential Pathfindi
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] Implement `greedy_best_first` using `heapq` keyed by `(h_cost, counter, pos)` with `manhattan_heuristic` and docstring in `waste_robot_sim/algorithms/informed.py` (enforcing `SearchResult` fields in `data-model.md`)
+- [X] T015 [US3] Implement `greedy_best_first` using `heapq` keyed by `(h_cost, counter, pos)` with `manhattan_heuristic` and docstring in `waste_robot_sim/algorithms/informed.py` (enforcing `SearchResult` fields in `data-model.md`)
 - [ ] T016 [US3] Implement `a_star` using `heapq` keyed by `(f_cost, h_cost, counter, pos)` with `f = g + h` (`h = manhattan_heuristic * DEFAULT_STEP_COST`) and docstring documenting admissibility/consistency in `waste_robot_sim/algorithms/informed.py` (enforcing `SearchResult.path_cost` and `SearchResult.nodes_expanded` in `data-model.md`)
 - [ ] T017 [US3] Connect Greedy (`4`) and A\* (`5`) selectors into the algorithm dispatcher and sidebar controls in `waste_robot_sim/ui/app.py`
 
