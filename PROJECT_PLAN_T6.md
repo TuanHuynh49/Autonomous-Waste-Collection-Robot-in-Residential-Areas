@@ -7,39 +7,43 @@
 
 ---
 
-## 1. Phân Công Trách Nhiệm Tổng Thể (Chia Đều 50/50)
+## 1. Phân Công Trách Nhiệm Tổng Thể (Chia Đều 50/50 – Cả 2 Làm Đủ 6 Nhóm)
 
-Để cả 2 người đều nắm vững kiến thức cho phần **vấn đáp (Q&A)**, mỗi người phụ trách đúng **3/6 nhóm thuật toán AI** và 1 mảng kỹ thuật nền tảng:
+Mỗi nhóm thuật toán chọn đúng **2 thuật toán trọng tâm, dễ hiểu và dễ so sánh nhất** (tổng 12 thuật toán). Trong **mỗi nhóm**, mỗi thành viên phụ trách **1 thuật toán** để cả hai đều nắm vững đủ 6/6 nhóm khi vấn đáp (Q&A):
 
-| Hạng mục | Thành viên A | Thành viên B |
-|---|---|---|
-| **Hạ tầng & Sản phẩm** | Core Environment (Bản đồ, Robot, luật pin/rác, test maps) + Script Benchmark | Giao diện mô phỏng (GUI Pygame/Tkinter), animation, menu điều khiển & tích hợp |
-| **3 nhóm thuật toán AI** | 1. **Uninformed Search** (BFS, DFS, UCS)<br>2. **Local Search** (Hill-Climbing, Simulated Annealing, Local Beam)<br>3. **Complex Environment Search** (Online Re-planning, Partially Observable) | 4. **Informed Search** (Greedy Best-First, A\* + heuristic)<br>5. **CSP** (Backtracking, Forward Checking / AC-3 / Min-Conflicts)<br>6. **Adversarial Search** (Minimax, Alpha-Beta Pruning, Expectimax) |
-| **Báo cáo & Bảo vệ** | Chương 1 (Bài toán, PEAS), 3 nhóm thuật toán phụ trách, Bảng/Biểu đồ thực nghiệm | 3 nhóm thuật toán phụ trách, Kiến trúc mô phỏng, Mục Đạo đức AI (CLO2), Slide & Video demo |
+| # | Nhóm thuật toán / Hạng mục | Thành viên A (Tuấn) | Thành viên B (Duy) |
+|---|---|---|---|
+| **Hạ tầng** | Lõi, Bản đồ, GUI & Benchmark | `core/`, `maps/`, `benchmarks/` | `ui/`, `main.py` |
+| **Nhóm 1** | **Uninformed Search** (`uninformed.py`) | **BFS** (Breadth-First Search) | **DFS** (Depth-First Search) |
+| **Nhóm 2** | **Informed Search** (`informed.py`) | **Greedy Best-First Search** | **A\*** (A-Star Search + heuristic) |
+| **Nhóm 3** | **Local Search** (`local_search.py`) | **Hill-Climbing** | **Simulated Annealing** |
+| **Nhóm 4** | **Constraint Satisfaction – CSP** (`csp.py`) | **Backtracking Search** | **Forward Checking** |
+| **Nhóm 5** | **Complex Environment** (`complex_env.py`) | **Online Re-planning** (lập lại đường khi gặp vật cản bất ngờ) | **Partially Observable** (cảm biến bán kính `R`, cập nhật bản đồ dần) |
+| **Nhóm 6** | **Adversarial Search** (`adversarial.py`) | **Minimax + Alpha-Beta Pruning** | **Expectimax** |
+| **Báo cáo** | Report & Bảo vệ | Ch. 1 (PEAS), phần 6 thuật toán của A (Ch. 2), Ch. 4 (Thực nghiệm) | Phần 6 thuật toán của B (Ch. 2), Ch. 3 (GUI), Ch. 5 (Đạo đức CLO2), Slide & Video |
 
 ---
 
-## 2. Cấu Trúc Thư Mục & Phân Công Ai Làm Folder Nào
+## 2. Cấu Trúc Thư Mục & Phân Công Ai Làm File / Hàm Nào
 
-Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tài liệu lý thuyết & báo cáo giữ nguyên ở gốc (`Information/`, `docs/`, `specs/`). Để 2 người code song song không bị trùng file (tránh xung đột Git), mỗi thư mục/file được giao rõ người phụ trách chính:
+Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tài liệu lý thuyết & báo cáo giữ nguyên ở gốc (`Information/`, `docs/`, `specs/`). Trong mỗi file thuật toán, A và B code **2 hàm riêng biệt** để hạn chế xung đột Git:
 
-| Thư mục / File | Người phụ trách | Nội dung thực hiện |
+| Thư mục / File | Thành viên A (Tuấn) | Thành viên B (Duy) |
 |---|---|---|
-| `waste_robot_sim/core/` | **Thành viên A** | `config.py`, `models.py`, `environment.py`, `interfaces.py`, `robot_controller.py`, `dynamic_sim.py`. |
-| `waste_robot_sim/maps/` | **Thành viên A** | Bộ bản đồ test JSON (`map_small_10x10.json`, `map_medium_20x20.json`, `30x30`...). |
-| `waste_robot_sim/algorithms/uninformed.py` | **Thành viên A** | Nhóm 1: **BFS, DFS, UCS**. |
-| `waste_robot_sim/algorithms/local_search.py` | **Thành viên A** | Nhóm 3: **Hill-Climbing, Simulated Annealing, Local Beam**. |
-| `waste_robot_sim/algorithms/complex_env.py` | **Thành viên A** | Nhóm 5: **Online Re-planning, Partially Observable**. |
-| `waste_robot_sim/benchmarks/` | **Thành viên A** | Script chạy thực nghiệm (`run_benchmarks.py`) & lưu bảng/biểu đồ vào `results/`. |
-| `waste_robot_sim/algorithms/informed.py` | **Thành viên B** | Nhóm 2: **Greedy Best-First, A\*** và hàm heuristic. |
-| `waste_robot_sim/algorithms/csp.py` | **Thành viên B** | Nhóm 4: **Backtracking, Forward Checking / AC-3, Min-Conflicts**. |
-| `waste_robot_sim/algorithms/adversarial.py` | **Thành viên B** | Nhóm 6: **Minimax, Alpha-Beta Pruning, Expectimax**. |
-| `waste_robot_sim/ui/` | **Thành viên B** | Giao diện mô phỏng Pygame (`app.py`, `renderer.py`, `controls.py`, `colors.py`). |
-| `waste_robot_sim/main.py` | **Thành viên B** | Entry point khởi chạy ứng dụng mô phỏng. |
-| `waste_robot_sim/tests/` | **Cả 2 người** | Mỗi người tự viết unit test cho các module/thuật toán mình làm. |
-| `docs/` & `Information/` | **Cả 2 người** | `Information/` chứa đề cương, sách & `REPORT_OUTLINE_T6.md`; `docs/` lưu báo cáo hoàn chỉnh, slide, video demo. |
+| `waste_robot_sim/core/` | **Phụ trách chính** (`config`, `models`, `environment`, `interfaces`, `robot_controller`, `dynamic_sim`) | Đọc & gọi dùng chung |
+| `waste_robot_sim/maps/` | **Phụ trách chính** (`map_small_10x10.json`, `map_medium_20x20.json`...) | Sử dụng trên GUI |
+| `waste_robot_sim/ui/` & `main.py` | Hỗ trợ test hiển thị | **Phụ trách chính** (`app`, `renderer`, `controls`, `colors`, `main.py`) |
+| `waste_robot_sim/benchmarks/` | **Phụ trách chính** (`run_benchmarks.py` & biểu đồ `results/`) | Kiểm tra số liệu |
+| `waste_robot_sim/algorithms/uninformed.py` | Hàm `bfs(...)` | Hàm `dfs(...)` |
+| `waste_robot_sim/algorithms/informed.py` | Hàm `greedy_best_first(...)` | Hàm `manhattan_heuristic(...)`, `a_star(...)` |
+| `waste_robot_sim/algorithms/local_search.py` | Hàm `hill_climbing(...)` | Hàm `simulated_annealing(...)` |
+| `waste_robot_sim/algorithms/csp.py` | Hàm `allocate_backtracking(...)` | Hàm `allocate_forward_checking(...)` |
+| `waste_robot_sim/algorithms/complex_env.py` | Hàm `online_replan_step(...)` | Hàm `partially_observable_step(...)` |
+| `waste_robot_sim/algorithms/adversarial.py` | Hàm `choose_move_alpha_beta(...)` | Hàm `choose_move_expectimax(...)` |
+| `waste_robot_sim/tests/` | Viết test cho 6 thuật toán của A + `core/` | Viết test cho 6 thuật toán của B |
+| `docs/` & `Information/` | `Information/` giữ đề cương & sách gốc; `docs/REPORT_OUTLINE_T6.md` cùng viết | Cùng viết báo cáo, làm slide & video demo |
 
-> **Lưu ý:** File `waste_robot_sim/core/interfaces.py` là chuẩn giao tiếp chung giữa 2 người — chỉ sửa khi cả hai cùng thống nhất.
+> **Lưu ý:** File `waste_robot_sim/core/interfaces.py` là chuẩn giao tiếp chung giữa 2 người — chỉ sửa khi cả hai cùng thống nhất. Khi 2 người cùng sửa 1 file trong `algorithms/`, mỗi người chỉ sửa đúng hàm của mình và nhớ `git pull origin main` trước khi merge để không đụng dòng nhau.
 
 ---
 
@@ -66,68 +70,57 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
   - [ ] Tạo cơ chế chạy từng bước (step-by-step) và di chuyển robot theo 1 đường đi mẫu.
 - **Đầu ra ngày 2:** Chạy được ứng dụng mô phỏng tối giản với 4 bản đồ chuẩn.
 
-#### Ngày 3: Uninformed Search (A) & Informed Search phần 1 (B)
-- **Thành viên A:**
-  - [ ] Cài đặt **BFS**, **DFS** và **UCS** (có trọng số khu vực nguy hiểm) trong `algorithms/uninformed/search.py`.
-  - [ ] Lưu lại danh sách các ô đã duyệt (`visited_order`) và viết unit test `tests/test_uninformed.py`.
-- **Thành viên B:**
-  - [ ] Thiết kế hàm heuristic Manhattan (admissible) và cài đặt **Greedy Best-First Search** & **A\*** trong `algorithms/informed/search.py`.
-  - [ ] Viết unit test `tests/test_informed.py` kiểm chứng `A*` ra đúng chi phí tối ưu bằng `UCS` nhưng mở rộng ít ô hơn.
-- **Đầu ra ngày 3:** Cả 2 người cùng hoàn thành phần tìm đường (5 thuật toán BFS, DFS, UCS, Greedy, A\*) ngay từ đầu tuần 1.
+#### Ngày 3: Nhóm 1 – Uninformed Search (`BFS` & `DFS`)
+- **Thành viên A (Tuấn):**
+  - [ ] Cài đặt **`bfs`** trong `waste_robot_sim/algorithms/uninformed.py` (dùng `deque`, trả về `SearchResult` đầy đủ `visited_order`, `path_cost`, `nodes_expanded`, `runtime_ms`).
+  - [ ] Viết unit test cho BFS trong `waste_robot_sim/tests/test_uninformed.py`.
+- **Thành viên B (Duy):**
+  - [ ] Cài đặt **`dfs`** (dạng lặp dùng stack, chống lặp) trong `waste_robot_sim/algorithms/uninformed.py`.
+  - [ ] Viết unit test cho DFS trong `waste_robot_sim/tests/test_uninformed.py` và nối BFS/DFS lên giao diện Pygame.
+- **Đầu ra ngày 3:** Xong Nhóm 1 (BFS & DFS), cả 2 người cùng test và so sánh trực quan.
 
-#### Ngày 4: Local Search (A) & Gắn 5 Thuật Toán Lên GUI (B)
-- **Thành viên A:**
-  - [ ] Mô hình hóa bài toán tối ưu thứ tự ghé thăm các điểm thu gom rác (tổng quãng đường + năng lượng tiêu thụ).
-  - [ ] Cài đặt **Hill-Climbing**, **Simulated Annealing** (và **Local Beam Search** mở rộng) trong `algorithms/local_search/optimizer.py`.
-- **Thành viên B:**
-  - [ ] Nối 5 thuật toán (BFS, DFS, UCS, Greedy, A\*) vào `ui/app.py` và `ui/renderer.py` (phím/nút `1`–`5`, hiển thị sóng duyệt, đường đi, bảng metrics, đổi bản đồ `M`).
-  - [ ] Chạy thử so sánh trực quan BFS vs DFS vs UCS vs Greedy vs A\* trên cùng bản đồ `10x10` và `20x20`.
-- **Đầu ra ngày 4:** Hoàn thành nhóm 1 (Uninformed), nhóm 2 (Informed), nhóm 3 (Local Search) và bản demo GUI tìm đường hoàn chỉnh.
+#### Ngày 4: Nhóm 2 – Informed Search (`Greedy` & `A*`)
+- **Thành viên A (Tuấn):**
+  - [ ] Cài đặt **`greedy_best_first`** trong `waste_robot_sim/algorithms/informed.py` + viết test trong `tests/test_informed.py`.
+- **Thành viên B (Duy):**
+  - [ ] Cài đặt **`manhattan_heuristic`** và **`a_star`** trong `waste_robot_sim/algorithms/informed.py` + viết test kiểm chứng A\* tối ưu chi phí (tránh khu nguy hiểm) và duyệt ít node hơn BFS.
+  - [ ] Nối đủ 4 thuật toán (BFS, DFS, Greedy, A\*) lên giao diện Pygame (`ui/app.py`, `ui/renderer.py`).
+- **Đầu ra ngày 4:** Hoàn thành Nhóm 1 & Nhóm 2, demo so sánh trực quan 4 thuật toán tìm đường.
 
-#### Ngày 5: Quản lý Pin/Rác & Test Local Search (A) & CSP phần 1 (B)
-- **Thành viên A:**
-  - [ ] Xây dựng logic vận hành đầy đủ cho robot: tự kiểm tra dung tích rác (đầy → về điểm tập kết đổ rác) và kiểm tra mức pin (yếu → về trạm sạc rồi tiếp tục).
-  - [ ] Gắn A\* (do B viết) làm bộ tính khoảng cách/chi phí thực tế cho Local Search và viết unit test `tests/test_local_search.py`.
-- **Thành viên B:**
-  - [ ] Mô hình hóa bài toán **CSP** phân công điểm rác cho nhiều robot:
-    - Biến: từng điểm rác cần thu gom.
-    - Miền giá trị: danh sách các robot có thể nhận.
-    - Ràng buộc: tổng khối lượng rác ≤ dung tích robot, tổng năng lượng ≤ mức pin, nằm trong phạm vi hoạt động và giới hạn thời gian.
-  - [ ] Cài đặt **Backtracking Search** cơ bản trong `algorithms/csp/allocator.py`.
-- **Đầu ra ngày 5:** Robot biết tự quay về đổ rác/sạc pin; Local Search chạy qua test; CSP Backtracking chạy được với 2–3 robot.
+#### Ngày 5: Nhóm 3 – Local Search (`Hill-Climbing` & `Simulated Annealing`)
+- **Thành viên A (Tuấn):**
+  - [ ] Cài đặt **`hill_climbing`** (tối ưu thứ tự ghé thăm điểm rác dùng swap/2-opt) trong `waste_robot_sim/algorithms/local_search.py` + test.
+  - [ ] Hoàn thiện `core/robot_controller.py` (tự về điểm tập kết đổ rác khi đầy, về trạm sạc khi pin yếu).
+- **Thành viên B (Duy):**
+  - [ ] Cài đặt **`simulated_annealing`** (có lịch giảm nhiệt để thoát cực trị địa phương) trong `waste_robot_sim/algorithms/local_search.py` + test so sánh với Hill-Climbing.
+- **Đầu ra ngày 5:** Hoàn thành Nhóm 3 (Hill-Climbing vs Simulated Annealing) & logic quản lý pin/rác.
 
-#### Ngày 6: Kiểm thử chéo Tuần 1 (A) & CSP phần 2 (B)
-- **Thành viên A:**
-  - [ ] Viết bộ unit test kiểm tra 3 nhóm thuật toán đầu tiên trên cả 4 bản đồ.
-  - [ ] Chuẩn bị mô phỏng vật cản động (người đi bộ, phương tiện di chuyển ngẫu nhiên/theo tuyến, đường bị chặn tạm thời) cho tuần 2.
-- **Thành viên B:**
-  - [ ] Nâng cấp CSP với **Forward Checking** và **Arc Consistency (AC-3)** (hoặc **Min-Conflicts**) để tăng tốc độ phân công khi số điểm rác lớn.
-  - [ ] So sánh số lần quay lui (backtracks) và thời gian chạy giữa Backtracking thường và có Forward Checking/AC-3.
+#### Ngày 6: Nhóm 4 – Constraint Satisfaction (`Backtracking` & `Forward Checking`)
+- **Thành viên A (Tuấn):**
+  - [ ] Mô hình hóa ràng buộc CSP (dung tích rác, mức pin, phạm vi) và cài đặt **`allocate_backtracking`** trong `waste_robot_sim/algorithms/csp.py` + test.
+  - [ ] Chuẩn bị `core/dynamic_sim.py` (mô phỏng người đi bộ, phương tiện di chuyển) cho Tuần 2.
+- **Thành viên B (Duy):**
+  - [ ] Cài đặt **`allocate_forward_checking`** trong `waste_robot_sim/algorithms/csp.py` + test chứng minh số lần quay lui (`backtracks`) ít hơn Backtracking thường.
 - **Cùng làm (Cuối ngày 6 – Milestone Tuần 1):**
-  - [ ] Merge code vào nhánh chính (`main`), đảm bảo 4/6 nhóm thuật toán chạy ổn định.
+  - [ ] Merge code vào nhánh `main`, đảm bảo **4/6 nhóm (8 thuật toán)** chạy ổn định và qua `pytest`.
 
 ---
 
 ### TUẦN 2: MÔI TRƯỜNG PHỨC TẠP, ĐỐI KHÁNG, THỰC NGHIỆM & BÁO CÁO
 
-#### Ngày 7: Complex Environment Search (A) & Adversarial Search phần 1 (B)
-- **Thành viên A:**
-  - [ ] Cài đặt cơ chế **Partially Observable** (robot chỉ nhìn thấy trong bán kính cảm biến `R`, cập nhật bản đồ nội bộ dần khi di chuyển).
-  - [ ] Cài đặt **Online Search / Dynamic Re-planning**: khi cảm biến phát hiện người đi bộ, xe cộ hoặc đường bị chặn nằm trên lộ trình cũ, robot tự lập lại đường đi an toàn.
-- **Thành viên B:**
-  - [ ] Thiết kế kịch bản **Adversarial Search**: robot di chuyển trong khu vực có tác nhân gây cản trở (phương tiện/người di chuyển khó dự đoán).
-  - [ ] Xây dựng hàm đánh giá trạng thái (evaluation function: khoảng cách đến mục tiêu, khoảng cách an toàn tới tác nhân cản trở, phạt va chạm/ngõ cụt).
-  - [ ] Cài đặt **Minimax** và **Alpha-Beta Pruning** (kịch bản đối thủ cản trở xấu nhất).
-- **Đầu ra ngày 7:** Chạy được Re-planning trên bản đồ động và Alpha-Beta trên kịch bản tránh vật cản.
+#### Ngày 7: Nhóm 5 – Complex Environment (`Online Re-planning` & `Partially Observable`)
+- **Thành viên A (Tuấn):**
+  - [ ] Cài đặt **`online_replan_step`** trong `waste_robot_sim/algorithms/complex_env.py`: khi xuất hiện vật cản động hoặc đường bị chặn trên lộ trình cũ, lập lại đường đi an toàn bằng A\*.
+- **Thành viên B (Duy):**
+  - [ ] Cài đặt **`partially_observable_step`** trong `waste_robot_sim/algorithms/complex_env.py`: robot chỉ quan sát trong bán kính `sensor_radius`, cập nhật dần bản đồ nội bộ khi di chuyển.
+- **Đầu ra ngày 7:** Hoàn thành Nhóm 5 + test `tests/test_complex_env.py`.
 
-#### Ngày 8: Hoàn thiện Complex Search (A) & Adversarial Search phần 2 (B)
-- **Thành viên A:**
-  - [ ] Bổ sung xử lý tình huống môi trường chưa biết hoàn toàn / đường cụt bất ngờ (hoặc AND-OR Search cho các hành động có kết quả không chắc chắn).
-  - [ ] Kiểm thử tỷ lệ hoàn thành nhiệm vụ và số lần tránh va chạm khi mật độ vật cản động tăng dần.
-- **Thành viên B:**
-  - [ ] Cài đặt **Expectimax** (mô hình hóa tác nhân cản trở di chuyển theo xác suất, sát thực tế hơn Minimax).
-  - [ ] So sánh hành vi và độ an toàn giữa Alpha-Beta Pruning và Expectimax.
-- **Đầu ra ngày 8:** Hoàn thành đủ **6/6 nhóm thuật toán** theo đúng yêu cầu đề T6.
+#### Ngày 8: Nhóm 6 – Adversarial Search (`Alpha-Beta Pruning` & `Expectimax`)
+- **Thành viên A (Tuấn):**
+  - [ ] Xây dựng hàm đánh giá trạng thái (`evaluate_state`) và cài đặt **`choose_move_alpha_beta`** (Minimax + cắt tỉa Alpha-Beta cho kịch bản tác nhân cản trở xấu nhất) trong `waste_robot_sim/algorithms/adversarial.py`.
+- **Thành viên B (Duy):**
+  - [ ] Cài đặt **`choose_move_expectimax`** (tác nhân cản trở di chuyển theo xác suất ngẫu nhiên) trong `waste_robot_sim/algorithms/adversarial.py` + test so sánh độ an toàn với Alpha-Beta.
+- **Đầu ra ngày 8:** Hoàn thành đủ **6/6 nhóm (12 thuật toán)** theo đúng yêu cầu đề T6.
 
 #### Ngày 9: Tích hợp toàn hệ thống & Hoàn thiện GUI (Feature Freeze)
 - **Thành viên A:**
@@ -162,10 +155,10 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
 #### Ngày 12: Viết Báo Cáo Cuối Kỳ (Bản hoàn chỉnh)
 - **Thành viên A:**
   - [ ] Viết Chương 1: Giới thiệu đề tài, mô hình hóa bài toán (PEAS, loại môi trường, không gian trạng thái).
-  - [ ] Viết cơ sở lý thuyết & cài đặt cho 3 nhóm thuật toán: Uninformed, Local Search, Complex Environment.
-  - [ ] Viết mục Kết quả thực nghiệm, chèn bảng/biểu đồ và phân tích ưu – nhược điểm từng thuật toán.
+  - [ ] Viết cơ sở lý thuyết & cài đặt cho 6 thuật toán mình phụ trách (BFS, Greedy, Hill-Climbing, Backtracking, Online Re-planning, Alpha-Beta).
+  - [ ] Viết mục Kết quả thực nghiệm, chèn bảng/biểu đồ và phân tích ưu – nhược điểm từng cặp thuật toán.
 - **Thành viên B:**
-  - [ ] Viết cơ sở lý thuyết & cài đặt cho 3 nhóm thuật toán: Informed Search, CSP, Adversarial Search.
+  - [ ] Viết cơ sở lý thuyết & cài đặt cho 6 thuật toán mình phụ trách (DFS, A\*, Simulated Annealing, Forward Checking, Partially Observable, Expectimax).
   - [ ] Viết mục Thiết kế kiến trúc hệ thống & hướng dẫn sử dụng sản phẩm mô phỏng (kèm ảnh chụp màn hình GUI).
   - [ ] Viết mục **Đạo đức & An toàn AI (CLO2)**: an toàn cho người đi bộ/trẻ em, bảo vệ quyền riêng tư hình ảnh trong khu dân cư, trách nhiệm pháp lý khi xảy ra sự cố, kết luận & hướng phát triển.
 - **Đầu ra ngày 12:** Bản thảo đầy đủ 100% nội dung báo cáo.
@@ -222,14 +215,14 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
 ### 4.3. Hợp đồng Chữ ký Hàm & Kiểu Trả Về (KHÔNG tự ý đổi)
 Tất cả các hàm dưới đây đã được tạo sẵn trong code; nếu muốn đổi tham số hoặc kiểu trả về phải báo người còn lại trước:
 
-| File | Chữ ký hàm cố định | Kiểu trả về |
-|---|---|---|
-| `waste_robot_sim/algorithms/uninformed.py` | `bfs(env, start, goal)`, `dfs(env, start, goal)`, `ucs(env, start, goal)` | `SearchResult` |
-| `waste_robot_sim/algorithms/informed.py` | `manhattan_heuristic(a, b)` → `float`; `greedy_best_first(env, start, goal)`, `a_star(env, start, goal)` | `SearchResult` |
-| `waste_robot_sim/algorithms/local_search.py` | `hill_climbing(env, robot_id, trash_ids)`, `simulated_annealing(...)`, `local_beam_search(..., beam_width=3)` | `OptimizationResult` |
-| `waste_robot_sim/algorithms/csp.py` | `allocate_backtracking(env)`, `allocate_forward_checking(env)`, `allocate_min_conflicts(env, max_steps=1000)` | `AllocationResult` |
-| `waste_robot_sim/algorithms/complex_env.py` | `online_replan_step(env, robot_id, goal)` | `SearchResult` |
-| `waste_robot_sim/algorithms/adversarial.py` | `choose_move_alpha_beta(env, robot_id, goal, depth=3)`, `choose_move_expectimax(env, robot_id, goal, depth=3)` | `Position` |
+| File | Hàm của A (Tuấn) | Hàm của B (Duy) | Kiểu trả về |
+|---|---|---|---|
+| `waste_robot_sim/algorithms/uninformed.py` | `bfs(env, start, goal)` | `dfs(env, start, goal)` | `SearchResult` |
+| `waste_robot_sim/algorithms/informed.py` | `greedy_best_first(env, start, goal)` | `manhattan_heuristic(a, b)`, `a_star(env, start, goal)` | `SearchResult` |
+| `waste_robot_sim/algorithms/local_search.py` | `hill_climbing(env, robot_id, trash_ids)` | `simulated_annealing(env, robot_id, trash_ids)` | `OptimizationResult` |
+| `waste_robot_sim/algorithms/csp.py` | `allocate_backtracking(env)` | `allocate_forward_checking(env)` | `AllocationResult` |
+| `waste_robot_sim/algorithms/complex_env.py` | `online_replan_step(env, robot_id, goal)` | `partially_observable_step(env, robot_id, goal, known_grid)` | `SearchResult` |
+| `waste_robot_sim/algorithms/adversarial.py` | `choose_move_alpha_beta(env, robot_id, goal, depth=3)` | `choose_move_expectimax(env, robot_id, goal, depth=3)` | `Position` |
 
 **Quy ước giá trị bên trong `SearchResult` (`core/interfaces.py`):**
 - `path`: danh sách đầy đủ `[start, ..., goal]`; rỗng `[]` nếu `found=False`; bằng `[start]` nếu `start == goal`.

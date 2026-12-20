@@ -6,25 +6,24 @@ Xem lộ trình chi tiết 14 ngày & quy chuẩn code tại [PROJECT_PLAN_T6.md
 
 ---
 
-## 1. Phân Công Chi Tiết Theo Từng Thư Mục / File (Ai Làm Phần Nào?)
+## 1. Phân Công Chi Tiết Theo Từng Thư Mục / Hàm (Cả 2 Làm Đủ 6 Nhóm)
 
-Toàn bộ source code của dự án được gom gọn trong thư mục **`waste_robot_sim/`**. Để 2 thành viên làm song song không bị trùng file (tránh xung đột Git), quyền sở hữu được chia như sau:
+Toàn bộ source code của dự án được gom gọn trong thư mục **`waste_robot_sim/`**. Mỗi nhóm chọn đúng **2 thuật toán trọng tâm**, chia đều **1 thuật toán cho Thành viên A (Tuấn) – 1 thuật toán cho Thành viên B (Duy)**:
 
-| Thư mục / File | Người phụ trách | Nhiệm vụ cụ thể |
+| Thư mục / File | Thành viên A (Tuấn) | Thành viên B (Duy) |
 |---|---|---|
-| `waste_robot_sim/core/` | **Thành viên A** | Mô hình bản đồ lưới (`environment.py`), thực thể (`models.py`), hằng số (`config.py`), interface chuẩn (`interfaces.py`), quản lý pin/rác (`robot_controller.py`), vật cản động (`dynamic_sim.py`). |
-| `waste_robot_sim/maps/` | **Thành viên A** | Tạo và quản lý các bản đồ test chuẩn (`10x10`, `20x20`, `30x30`...) dưới dạng JSON. |
-| `waste_robot_sim/algorithms/uninformed.py` | **Thành viên A** | Cài đặt **BFS, DFS, UCS**. |
-| `waste_robot_sim/algorithms/local_search.py` | **Thành viên A** | Cài đặt **Hill-Climbing, Simulated Annealing, Local Beam Search** tối ưu thứ tự gom rác. |
-| `waste_robot_sim/algorithms/complex_env.py` | **Thành viên A** | Cài đặt **Online Re-planning, Partially Observable** (tầm nhìn cảm biến, tránh vật cản phát sinh). |
-| `waste_robot_sim/benchmarks/` | **Thành viên A** | Viết script chạy thực nghiệm tự động (`run_benchmarks.py`) và xuất bảng/biểu đồ so sánh vào `results/`. |
-| `waste_robot_sim/algorithms/informed.py` | **Thành viên B** | Cài đặt **Greedy Best-First, A\*** và thiết kế hàm heuristic. |
-| `waste_robot_sim/algorithms/csp.py` | **Thành viên B** | Cài đặt **Backtracking, Forward Checking / AC-3, Min-Conflicts** phân công nhiệm vụ cho nhiều robot. |
-| `waste_robot_sim/algorithms/adversarial.py` | **Thành viên B** | Cài đặt **Minimax, Alpha-Beta Pruning, Expectimax** xử lý tác nhân gây cản trở. |
-| `waste_robot_sim/ui/` | **Thành viên B** | Xây dựng giao diện mô phỏng Pygame (`app.py`, `renderer.py`, `controls.py`, `colors.py`). |
-| `waste_robot_sim/main.py` | **Thành viên B** | Điểm khởi chạy ứng dụng chính, gọi `ui/app.py`. |
-| `waste_robot_sim/tests/` | **Cả 2 người** | Mỗi người tự viết unit test cho các module/thuật toán mình phụ trách. |
-| `docs/` | **Cả 2 người** | Lưu báo cáo cuối kỳ, slide thuyết trình, sơ đồ PEAS và video demo dự phòng. |
+| `waste_robot_sim/core/` | **Phụ trách chính** (bản đồ, robot, pin/rác, vật cản động) | Đọc & gọi dùng chung |
+| `waste_robot_sim/maps/` | **Phụ trách chính** (bộ bản đồ JSON) | Dùng trên giao diện |
+| `waste_robot_sim/benchmarks/` | **Phụ trách chính** (script thực nghiệm & biểu đồ) | Kiểm tra số liệu |
+| `waste_robot_sim/ui/` & `main.py` | Hỗ trợ test hiển thị | **Phụ trách chính** (Pygame GUI, HUD, nút điều khiển) |
+| `waste_robot_sim/algorithms/uninformed.py` | **`bfs`** | **`dfs`** |
+| `waste_robot_sim/algorithms/informed.py` | **`greedy_best_first`** | **`manhattan_heuristic`**, **`a_star`** |
+| `waste_robot_sim/algorithms/local_search.py` | **`hill_climbing`** | **`simulated_annealing`** |
+| `waste_robot_sim/algorithms/csp.py` | **`allocate_backtracking`** | **`allocate_forward_checking`** |
+| `waste_robot_sim/algorithms/complex_env.py` | **`online_replan_step`** | **`partially_observable_step`** |
+| `waste_robot_sim/algorithms/adversarial.py` | **`choose_move_alpha_beta`** | **`choose_move_expectimax`** |
+| `waste_robot_sim/tests/` | Viết test cho 6 thuật toán của A + `core/` | Viết test cho 6 thuật toán của B |
+| `docs/` | Cùng viết báo cáo (`REPORT_OUTLINE_T6.md`) | Cùng viết báo cáo, làm slide & video demo |
 
 > **Lưu ý quan trọng:** File `waste_robot_sim/core/interfaces.py` là **hợp đồng dùng chung**. Nếu cần thêm/sửa trường dữ liệu trong `SearchResult`, `OptimizationResult`, `AllocationResult` hoặc các hàm của `ResidentialEnvironment`, hai người phải thống nhất trước khi đổi.
 
@@ -34,8 +33,8 @@ Toàn bộ source code của dự án được gom gọn trong thư mục **`was
 
 ```text
 Project/
-├── Information/                         # Tài liệu môn học, đề cương, sách, REPORT_OUTLINE_T6.md
-├── docs/                                # [A + B] Báo cáo, slide, sơ đồ PEAS, video demo
+├── Information/                         # Tài liệu môn học, đề cương, sách giáo khoa
+├── docs/                                # [A + B] Khung báo cáo (REPORT_OUTLINE_T6.md), slide, sơ đồ PEAS, video demo
 ├── specs/                               # Đặc tả thiết kế (Spec Kit: spec, plan, tasks)
 ├── README.md                            # File hướng dẫn này
 ├── PROJECT_PLAN_T6.md                   # Lộ trình 14 ngày, phân công & quy chuẩn code
@@ -50,13 +49,13 @@ Project/
     │   ├── interfaces.py
     │   ├── robot_controller.py
     │   └── dynamic_sim.py
-    ├── algorithms/                      # 6 nhóm thuật toán AI (mỗi nhóm 1 file gọn)
-    │   ├── uninformed.py                # [A] Nhóm 1: BFS, DFS, UCS
-    │   ├── informed.py                  # [B] Nhóm 2: Greedy Best-First, A*
-    │   ├── local_search.py              # [A] Nhóm 3: Hill-Climbing, Simulated Annealing, Local Beam
-    │   ├── csp.py                       # [B] Nhóm 4: Backtracking, Forward Checking/AC-3, Min-Conflicts
-    │   ├── complex_env.py               # [A] Nhóm 5: Online Re-planning, Partially Observable
-    │   └── adversarial.py               # [B] Nhóm 6: Minimax, Alpha-Beta, Expectimax
+    ├── algorithms/                      # 6 nhóm thuật toán AI (mỗi nhóm 2 thuật toán: 1 cho A, 1 cho B)
+    │   ├── uninformed.py                # [A] BFS | [B] DFS
+    │   ├── informed.py                  # [A] Greedy Best-First | [B] A* + heuristic
+    │   ├── local_search.py              # [A] Hill-Climbing | [B] Simulated Annealing
+    │   ├── csp.py                       # [A] Backtracking | [B] Forward Checking
+    │   ├── complex_env.py               # [A] Online Re-planning | [B] Partially Observable
+    │   └── adversarial.py               # [A] Alpha-Beta Pruning | [B] Expectimax
     ├── ui/                              # [B] Giao diện mô phỏng Pygame
     │   ├── colors.py
     │   ├── controls.py
