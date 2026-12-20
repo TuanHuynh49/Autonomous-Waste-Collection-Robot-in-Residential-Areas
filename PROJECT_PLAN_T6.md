@@ -34,12 +34,12 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
 | `waste_robot_sim/maps/` | **Phụ trách chính** (`map_small_10x10.json`, `map_medium_20x20.json`...) | Sử dụng trên GUI |
 | `waste_robot_sim/ui/` & `main.py` | Hỗ trợ test hiển thị | **Phụ trách chính** (`app`, `renderer`, `controls`, `colors`, `main.py`) |
 | `waste_robot_sim/benchmarks/` | **Phụ trách chính** (`run_benchmarks.py` & biểu đồ `results/`) | Kiểm tra số liệu |
-| `waste_robot_sim/algorithms/uninformed.py` | Hàm `bfs(...)` | Hàm `dfs(...)` |
-| `waste_robot_sim/algorithms/informed.py` | Hàm `greedy_best_first(...)` | Hàm `manhattan_heuristic(...)`, `a_star(...)` |
-| `waste_robot_sim/algorithms/local_search.py` | Hàm `hill_climbing(...)` | Hàm `simulated_annealing(...)` |
-| `waste_robot_sim/algorithms/csp.py` | Hàm `allocate_backtracking(...)` | Hàm `allocate_forward_checking(...)` |
-| `waste_robot_sim/algorithms/complex_env.py` | Hàm `online_replan_step(...)` | Hàm `partially_observable_step(...)` |
-| `waste_robot_sim/algorithms/adversarial.py` | Hàm `choose_move_alpha_beta(...)` | Hàm `choose_move_expectimax(...)` |
+| `waste_robot_sim/algorithms/uninformed/` | `bfs.py` (`bfs`) | `dfs.py` (`dfs`) |
+| `waste_robot_sim/algorithms/informed/` | `greedy.py` (`greedy_best_first`) | `a_star.py` (`a_star`), `heuristics.py` |
+| `waste_robot_sim/algorithms/local_search/` | `hill_climbing.py` (`hill_climbing`) | `simulated_annealing.py` (`simulated_annealing`) |
+| `waste_robot_sim/algorithms/csp/` | `backtracking.py` (`allocate_backtracking`) | `forward_checking.py` (`allocate_forward_checking`) |
+| `waste_robot_sim/algorithms/complex_env/` | `online_replanning.py` (`online_replan_step`) | `partially_observable.py` (`partially_observable_step`) |
+| `waste_robot_sim/algorithms/adversarial/` | `alpha_beta.py` (`choose_move_alpha_beta`) | `expectimax.py` (`choose_move_expectimax`) |
 | `waste_robot_sim/tests/` | Viết test cho 6 thuật toán của A + `core/` | Viết test cho 6 thuật toán của B |
 | `docs/` & `Information/` | `Information/` giữ đề cương & sách gốc; `docs/REPORT_OUTLINE_T6.md` cùng viết | Cùng viết báo cáo, làm slide & video demo |
 
@@ -215,14 +215,14 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
 ### 4.3. Hợp đồng Chữ ký Hàm & Kiểu Trả Về (KHÔNG tự ý đổi)
 Tất cả các hàm dưới đây đã được tạo sẵn trong code; nếu muốn đổi tham số hoặc kiểu trả về phải báo người còn lại trước:
 
-| File | Hàm của A (Tuấn) | Hàm của B (Duy) | Kiểu trả về |
+| Thư mục nhóm | File & hàm của A (Tuấn) | File & hàm của B (Duy) | Kiểu trả về |
 |---|---|---|---|
-| `waste_robot_sim/algorithms/uninformed.py` | `bfs(env, start, goal)` | `dfs(env, start, goal)` | `SearchResult` |
-| `waste_robot_sim/algorithms/informed.py` | `greedy_best_first(env, start, goal)` | `manhattan_heuristic(a, b)`, `a_star(env, start, goal)` | `SearchResult` |
-| `waste_robot_sim/algorithms/local_search.py` | `hill_climbing(env, robot_id, trash_ids)` | `simulated_annealing(env, robot_id, trash_ids)` | `OptimizationResult` |
-| `waste_robot_sim/algorithms/csp.py` | `allocate_backtracking(env)` | `allocate_forward_checking(env)` | `AllocationResult` |
-| `waste_robot_sim/algorithms/complex_env.py` | `online_replan_step(env, robot_id, goal)` | `partially_observable_step(env, robot_id, goal, known_grid)` | `SearchResult` |
-| `waste_robot_sim/algorithms/adversarial.py` | `choose_move_alpha_beta(env, robot_id, goal, depth=3)` | `choose_move_expectimax(env, robot_id, goal, depth=3)` | `Position` |
+| `waste_robot_sim/algorithms/uninformed/` | `bfs.py`: `bfs(env, start, goal)` | `dfs.py`: `dfs(env, start, goal)` | `SearchResult` |
+| `waste_robot_sim/algorithms/informed/` | `greedy.py`: `greedy_best_first(env, start, goal)` | `a_star.py`: `a_star(env, start, goal)` (`heuristics.py`) | `SearchResult` |
+| `waste_robot_sim/algorithms/local_search/` | `hill_climbing.py`: `hill_climbing(env, robot_id, trash_ids)` | `simulated_annealing.py`: `simulated_annealing(env, robot_id, trash_ids)` | `OptimizationResult` |
+| `waste_robot_sim/algorithms/csp/` | `backtracking.py`: `allocate_backtracking(env)` | `forward_checking.py`: `allocate_forward_checking(env)` | `AllocationResult` |
+| `waste_robot_sim/algorithms/complex_env/` | `online_replanning.py`: `online_replan_step(env, robot_id, goal)` | `partially_observable.py`: `partially_observable_step(env, robot_id, goal, known_grid)` | `SearchResult` |
+| `waste_robot_sim/algorithms/adversarial/` | `alpha_beta.py`: `choose_move_alpha_beta(env, robot_id, goal, depth=3)` | `expectimax.py`: `choose_move_expectimax(env, robot_id, goal, depth=3)` | `Position` |
 
 **Quy ước giá trị bên trong `SearchResult` (`core/interfaces.py`):**
 - `path`: danh sách đầy đủ `[start, ..., goal]`; rỗng `[]` nếu `found=False`; bằng `[start]` nếu `start == goal`.

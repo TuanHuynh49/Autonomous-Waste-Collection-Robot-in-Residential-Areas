@@ -16,12 +16,12 @@ Toàn bộ source code của dự án được gom gọn trong thư mục **`was
 | `waste_robot_sim/maps/` | **Phụ trách chính** (bộ bản đồ JSON) | Dùng trên giao diện |
 | `waste_robot_sim/benchmarks/` | **Phụ trách chính** (script thực nghiệm & biểu đồ) | Kiểm tra số liệu |
 | `waste_robot_sim/ui/` & `main.py` | Hỗ trợ test hiển thị | **Phụ trách chính** (Pygame GUI, HUD, nút điều khiển) |
-| `waste_robot_sim/algorithms/uninformed.py` | **`bfs`** | **`dfs`** |
-| `waste_robot_sim/algorithms/informed.py` | **`greedy_best_first`** | **`manhattan_heuristic`**, **`a_star`** |
-| `waste_robot_sim/algorithms/local_search.py` | **`hill_climbing`** | **`simulated_annealing`** |
-| `waste_robot_sim/algorithms/csp.py` | **`allocate_backtracking`** | **`allocate_forward_checking`** |
-| `waste_robot_sim/algorithms/complex_env.py` | **`online_replan_step`** | **`partially_observable_step`** |
-| `waste_robot_sim/algorithms/adversarial.py` | **`choose_move_alpha_beta`** | **`choose_move_expectimax`** |
+| `waste_robot_sim/algorithms/uninformed/` | `bfs.py` (`bfs`) | `dfs.py` (`dfs`) |
+| `waste_robot_sim/algorithms/informed/` | `greedy.py` (`greedy_best_first`) | `a_star.py` (`a_star`), `heuristics.py` |
+| `waste_robot_sim/algorithms/local_search/` | `hill_climbing.py` (`hill_climbing`) | `simulated_annealing.py` (`simulated_annealing`) |
+| `waste_robot_sim/algorithms/csp/` | `backtracking.py` (`allocate_backtracking`) | `forward_checking.py` (`allocate_forward_checking`) |
+| `waste_robot_sim/algorithms/complex_env/` | `online_replanning.py` (`online_replan_step`) | `partially_observable.py` (`partially_observable_step`) |
+| `waste_robot_sim/algorithms/adversarial/` | `alpha_beta.py` (`choose_move_alpha_beta`) | `expectimax.py` (`choose_move_expectimax`) |
 | `waste_robot_sim/tests/` | Viết test cho 6 thuật toán của A + `core/` | Viết test cho 6 thuật toán của B |
 | `docs/` | Cùng viết báo cáo (`REPORT_OUTLINE_T6.md`) | Cùng viết báo cáo, làm slide & video demo |
 
@@ -49,13 +49,26 @@ Project/
     │   ├── interfaces.py
     │   ├── robot_controller.py
     │   └── dynamic_sim.py
-    ├── algorithms/                      # 6 nhóm thuật toán AI (mỗi nhóm 2 thuật toán: 1 cho A, 1 cho B)
-    │   ├── uninformed.py                # [A] BFS | [B] DFS
-    │   ├── informed.py                  # [A] Greedy Best-First | [B] A* + heuristic
-    │   ├── local_search.py              # [A] Hill-Climbing | [B] Simulated Annealing
-    │   ├── csp.py                       # [A] Backtracking | [B] Forward Checking
-    │   ├── complex_env.py               # [A] Online Re-planning | [B] Partially Observable
-    │   └── adversarial.py               # [A] Alpha-Beta Pruning | [B] Expectimax
+    ├── algorithms/                      # 6 thư mục nhóm AI (mỗi thuật toán 1 file riêng → 0 conflict Git!)
+    │   ├── uninformed/
+    │   │   ├── bfs.py                   # [A - Tuấn]
+    │   │   └── dfs.py                   # [B - Duy]
+    │   ├── informed/
+    │   │   ├── heuristics.py            # Dùng chung (manhattan_heuristic)
+    │   │   ├── greedy.py                # [A - Tuấn]
+    │   │   └── a_star.py                # [B - Duy]
+    │   ├── local_search/
+    │   │   ├── hill_climbing.py         # [A - Tuấn]
+    │   │   └── simulated_annealing.py   # [B - Duy]
+    │   ├── csp/
+    │   │   ├── backtracking.py          # [A - Tuấn]
+    │   │   └── forward_checking.py      # [B - Duy]
+    │   ├── complex_env/
+    │   │   ├── online_replanning.py     # [A - Tuấn]
+    │   │   └── partially_observable.py  # [B - Duy]
+    │   └── adversarial/
+    │       ├── alpha_beta.py            # [A - Tuấn]
+    │       └── expectimax.py            # [B - Duy]
     ├── ui/                              # [B] Giao diện mô phỏng Pygame
     │   ├── colors.py
     │   ├── controls.py
