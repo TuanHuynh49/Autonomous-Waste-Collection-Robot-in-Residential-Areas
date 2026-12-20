@@ -11,3 +11,6 @@ env/
 benchmarks/results/*.png
 benchmarks/results/*.csv
 !benchmarks/results/.gitkeep
+.agents/
+.specify/
+

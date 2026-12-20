@@ -15,10 +15,10 @@ Xem lộ trình chi tiết 14 ngày tại [PROJECT_PLAN_T6.md](PROJECT_PLAN_T6.m
 | `core/` | **Thành viên A** | Mô hình bản đồ lưới (`environment.py`), thực thể (`models.py`), hằng số (`config.py`), interface chuẩn (`interfaces.py`), luật pin/rác & vật cản động. |
 | `maps/` | **Thành viên A** | Tạo và quản lý 4 bản đồ test chuẩn (`10x10`, `20x20`, `30x30`, bản đồ nhiều vật cản/nhiều robot) dưới dạng JSON. |
 | `algorithms/uninformed/` | **Thành viên A** | Cài đặt **BFS, DFS, UCS** (`search.py`). |
-| `algorithms/informed/` | **Thành viên A** | Cài đặt **Greedy Best-First, A\*** và thiết kế hàm heuristic (`search.py`). |
+| `algorithms/local_search/` | **Thành viên A** | Cài đặt **Hill-Climbing, Simulated Annealing, Local Beam Search** tối ưu thứ tự gom rác (`optimizer.py`). |
 | `algorithms/complex_env/` | **Thành viên A** | Cài đặt **Online Re-planning, Partially Observable** (tầm nhìn cảm biến, tránh vật cản phát sinh) (`online_planner.py`). |
 | `benchmarks/` | **Thành viên A** | Viết script chạy thực nghiệm tự động (`run_benchmarks.py`) và xuất bảng/biểu đồ so sánh vào `benchmarks/results/`. |
-| `algorithms/local_search/` | **Thành viên B** | Cài đặt **Hill-Climbing, Simulated Annealing, Local Beam Search** tối ưu thứ tự gom rác (`optimizer.py`). |
+| `algorithms/informed/` | **Thành viên B** | Cài đặt **Greedy Best-First, A\*** và thiết kế hàm heuristic (`search.py`). |
 | `algorithms/csp/` | **Thành viên B** | Cài đặt **Backtracking, Forward Checking / AC-3, Min-Conflicts** phân công nhiệm vụ cho nhiều robot (`allocator.py`). |
 | `algorithms/adversarial/` | **Thành viên B** | Cài đặt **Minimax, Alpha-Beta Pruning, Expectimax** xử lý tác nhân gây cản trở (`adversarial_planner.py`). |
 | `ui/` | **Thành viên B** | Xây dựng giao diện mô phỏng Pygame (`app.py`, `renderer.py`, `colors.py`): vẽ bản đồ, animation robot, đường đi, panel pin/rác, menu chọn thuật toán. |
@@ -44,8 +44,8 @@ Project/
 │   └── interfaces.py
 ├── algorithms/                          # 6 nhóm thuật toán AI
 │   ├── uninformed/search.py             # [A] Nhóm 1: BFS, DFS, UCS
-│   ├── informed/search.py               # [A] Nhóm 2: Greedy Best-First, A*
-│   ├── local_search/optimizer.py        # [B] Nhóm 3: Hill-Climbing, Simulated Annealing, Local Beam
+│   ├── informed/search.py               # [B] Nhóm 2: Greedy Best-First, A*
+│   ├── local_search/optimizer.py        # [A] Nhóm 3: Hill-Climbing, Simulated Annealing, Local Beam
 │   ├── csp/allocator.py                 # [B] Nhóm 4: Backtracking, Forward Checking/AC-3, Min-Conflicts
 │   ├── complex_env/online_planner.py    # [A] Nhóm 5: Online Re-planning, Partially Observable
 │   └── adversarial/adversarial_planner.py # [B] Nhóm 6: Minimax, Alpha-Beta, Expectimax
