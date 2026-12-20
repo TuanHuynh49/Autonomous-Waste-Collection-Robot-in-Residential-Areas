@@ -9,7 +9,7 @@ Nhiệm vụ cần làm trong file này:
    - Lưu env hiện tại, active_robot_id, selected_target, selected_algorithm, last_result.
    - Lưu tiến trình animation: explored_step, path_step, is_playing, steps_per_second (2..30), status_message.
 2. Kết nối bộ điều phối thuật toán:
-   - Phím/nút 1..5 gọi bfs, dfs, ucs (algorithms/uninformed/search.py) và greedy_best_first, a_star (algorithms/informed/search.py).
+   - Phím/nút 1..5 gọi bfs, dfs, ucs (algorithms/uninformed.py) và greedy_best_first, a_star (algorithms/informed.py).
    - Click chuột trái vào 1 ô đi được trên lưới để đổi mục tiêu (selected_target) và chạy lại thuật toán.
 3. Xử lý lỗi an toàn:
    - Nếu file bản đồ thiếu hoặc sai định dạng JSON -> hiển thị banner báo lỗi trên HUD, không crash app.

@@ -40,7 +40,7 @@ Expected outcomes:
 Launch the simulator:
 
 ```powershell
-python main.py
+python waste_robot_sim/main.py
 ```
 
 Manual walkthrough checklist (under 2 minutes):

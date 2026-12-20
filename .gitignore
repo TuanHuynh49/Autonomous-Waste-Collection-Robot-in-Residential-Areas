@@ -8,9 +8,9 @@ env/
 .vscode/
 .idea/
 *.log
-benchmarks/results/*.png
-benchmarks/results/*.csv
-!benchmarks/results/.gitkeep
+waste_robot_sim/benchmarks/results/*.png
+waste_robot_sim/benchmarks/results/*.csv
+!waste_robot_sim/benchmarks/results/.gitkeep
 .agents/
 .specify/
 
