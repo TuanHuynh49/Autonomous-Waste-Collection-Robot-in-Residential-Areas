@@ -65,40 +65,37 @@
 
 > *Gợi ý trình bày đồng nhất cho cả 6 mục bên dưới: (a) Lý thuyết ngắn gọn, (b) Cách ánh xạ vào bài toán T6, (c) Cấu trúc dữ liệu / Công thức / Ràng buộc, (d) Độ phức tạp thời gian & không gian.*
 
-### 2.1. Nhóm 1 – Uninformed Search (BFS, DFS, UCS) `[Thành viên A]`
-- **BFS:** Dùng hàng đợi FIFO (`deque`), tìm đường ít bước nhất (không xét trọng số nguy hiểm).
-- **DFS:** Dùng stack lặp (`list`) + tập `visited` tránh lặp vô hạn.
-- **UCS:** Dùng hàng đợi ưu tiên (`heapq`) theo `g(n)` có xét chi phí địa hình (`1.0` vs `5.0`).
-- **Độ phức tạp & So sánh lý thuyết:** Bảng so sánh Completeness, Optimality, Time, Space của BFS, DFS, UCS.
+### 2.1. Nhóm 1 – Uninformed Search (`BFS` `[A]` & `DFS` `[B]`)
+- **BFS `[A]`:** Dùng hàng đợi FIFO (`deque`), tìm đường ít bước nhất (không xét trọng số nguy hiểm).
+- **DFS `[B]`:** Dùng stack lặp (`list`) + tập `visited` tránh lặp vô hạn.
+- **Độ phức tạp & So sánh lý thuyết:** Bảng so sánh Completeness, Optimality, Time, Space giữa BFS và DFS.
 
-### 2.2. Nhóm 2 – Informed Search (Greedy Best-First Search, A\*) `[Thành viên B]`
-- **Thiết kế hàm heuristic:** Khoảng cách Manhattan $h(n) = (|r_n - r_{\text{goal}}| + |c_n - c_{\text{goal}}|) \times 1.0$.
-- **Chứng minh tính chấp nhận được (*Admissible*) & nhất quán (*Consistent*):** Vì robot chỉ đi 4 hướng và mọi bước đi đều có chi phí $\ge 1.0$, nên $h(n) \le h^*(n)$ → **A\* đảm bảo tìm ra đường đi có tổng chi phí tối ưu bằng UCS**.
-- **Greedy Best-First Search ($f(n) = h(n)$)** vs **A\* ($f(n) = g(n) + h(n)$)**.
+### 2.2. Nhóm 2 – Informed Search (`Greedy Best-First` `[A]` & `A*` `[B]`)
+- **Thiết kế hàm heuristic `[B]`:** Khoảng cách Manhattan $h(n) = (|r_n - r_{\text{goal}}| + |c_n - c_{\text{goal}}|) \times 1.0$.
+- **Chứng minh tính chấp nhận được (*Admissible*) & nhất quán (*Consistent*):** Vì robot chỉ đi 4 hướng và mọi bước đi đều có chi phí $\ge 1.0$, nên $h(n) \le h^*(n)$ → **A\* đảm bảo tìm ra đường đi có tổng chi phí tối ưu**.
+- **Greedy Best-First Search `[A]` ($f(n) = h(n)$)** vs **A\* `[B]` ($f(n) = g(n) + h(n)$)**.
 
-### 2.3. Nhóm 3 – Local Search (Hill-Climbing, Simulated Annealing, Local Beam) `[Thành viên A]`
+### 2.3. Nhóm 3 – Local Search (`Hill-Climbing` `[A]` & `Simulated Annealing` `[B]`)
 - **Bài toán áp dụng:** Tối ưu thứ tự ghé thăm các điểm thu gom rác (dạng TSP/VRP) để giảm tổng quãng đường và năng lượng pin.
 - **Hàm mục tiêu & Phép sinh lân cận:** Hoán đổi (`swap`) / đảo đoạn (`2-opt`), tính chi phí thực tế bằng A\*.
-- **Hill-Climbing:** Nhanh nhưng dễ kẹt ở cực trị địa phương (*local optima*).
-- **Simulated Annealing:** Cơ chế chấp nhận trạng thái xấu hơn với xác suất $e^{-\Delta E / T}$ và lịch giảm nhiệt (*cooling schedule*) để thoát cực trị địa phương.
-- **Local Beam Search** *(nếu cài mở rộng)*: Duy trì song song $k$ trạng thái tốt nhất.
+- **Hill-Climbing `[A]`:** Nhanh nhưng dễ kẹt ở cực trị địa phương (*local optima*).
+- **Simulated Annealing `[B]`:** Cơ chế chấp nhận trạng thái xấu hơn với xác suất $e^{-\Delta E / T}$ và lịch giảm nhiệt (*cooling schedule*) để thoát cực trị địa phương.
 
-### 2.4. Nhóm 4 – Constraint Satisfaction Problems (CSP) `[Thành viên B]`
+### 2.4. Nhóm 4 – Constraint Satisfaction Problems (`Backtracking` `[A]` & `Forward Checking` `[B]`)
 - **Mô hình hóa CSP phân công đa robot:**
   - Biến (*Variables*): Tập các điểm rác $T_1, T_2, \dots, T_n$.
   - Miền giá trị (*Domains*): Tập các robot $\{R_1, R_2, \dots, R_m\}$.
   - Ràng buộc (*Constraints*): Dung tích chứa rác tối đa, mức pin khả dụng, phạm vi hoạt động và thời gian thực hiện.
-- **Thuật toán:** Backtracking cơ bản, nâng cấp với **Forward Checking / Arc Consistency (AC-3)** (và **Min-Conflicts** nếu cài mở rộng).
+- **Backtracking `[A]`** vs **Forward Checking `[B]`** (cắt tỉa miền giá trị sớm để giảm số lần quay lui).
 
-### 2.5. Nhóm 5 – Complex Environment Search `[Thành viên A]`
-- **Môi trường quan sát một phần (*Partially Observable*):** Robot chỉ quan sát trong bán kính cảm biến `sensor_radius`, cập nhật dần bản đồ nội bộ.
-- **Tìm kiếm trực tuyến & Lập lại lộ trình (*Online Re-planning*):** Xử lý khi xuất hiện người đi bộ, phương tiện hoặc đường bị chặn đột xuất nằm trên lộ trình cũ.
-- *(Tùy chọn)* **AND-OR Search** cho hành động có kết quả không chắc chắn.
+### 2.5. Nhóm 5 – Complex Environment Search (`Online Re-planning` `[A]` & `Partially Observable` `[B]`)
+- **Online Re-planning `[A]`:** Lập lại lộ trình trực tuyến bằng A\* khi xuất hiện người đi bộ, phương tiện hoặc đường bị chặn đột xuất nằm trên đường cũ.
+- **Partially Observable `[B]`:** Robot chỉ quan sát trong bán kính cảm biến `sensor_radius`, cập nhật dần bản đồ nội bộ khi di chuyển.
 
-### 2.6. Nhóm 6 – Adversarial Search (Minimax, Alpha-Beta Pruning, Expectimax) `[Thành viên B]`
+### 2.6. Nhóm 6 – Adversarial Search (`Alpha-Beta Pruning` `[A]` & `Expectimax` `[B]`)
 - **Bối cảnh áp dụng:** Robot di chuyển tại khu vực có tác nhân gây cản trở (phương tiện/người di chuyển khó dự đoán).
 - **Hàm đánh giá trạng thái (*Evaluation Function*):** Kết hợp khoảng cách đến đích, khoảng cách an toàn đến vật cản động, phạt nặng khi va chạm hoặc vào ngõ cụt.
-- **Minimax + Alpha-Beta Pruning** (kịch bản cản trở xấu nhất – *worst-case*) vs **Expectimax** (tác nhân di chuyển theo xác suất ngẫu nhiên – sát thực tế khu dân cư hơn).
+- **Minimax + Alpha-Beta Pruning `[A]`** (kịch bản cản trở xấu nhất – *worst-case*) vs **Expectimax `[B]`** (tác nhân di chuyển theo xác suất ngẫu nhiên – sát thực tế khu dân cư hơn).
 
 ---
 
@@ -134,27 +131,24 @@
 |---|---|---:|---:|---:|---:|---:|
 | `10x10` | BFS | ... | ... | ... | ... | ... |
 | `10x10` | DFS | ... | ... | ... | ... | ... |
-| `10x10` | UCS | ... | ... | ... | ... | ... |
 | `10x10` | Greedy | ... | ... | ... | ... | ... |
 | `10x10` | A\* | ... | ... | ... | ... | ... |
-| `20x20` | BFS / DFS / UCS / Greedy / A\* | ... | ... | ... | ... | ... |
+| `20x20` | BFS / DFS / Greedy / A\* | ... | ... | ... | ... | ... |
 
 - *Chèn biểu đồ cột so sánh `Nodes Expanded`, `Path Cost` và `Runtime (ms)` từ `benchmarks/results/`.*
-- **Phân tích:** Vì sao BFS ít bước nhưng chi phí cao khi cắt qua khu nguy hiểm; vì sao A\* có `Path Cost` bằng UCS nhưng giảm mạnh số node mở rộng.
+- **Phân tích:** Vì sao BFS ít bước nhưng chi phí cao khi cắt qua khu nguy hiểm; vì sao A\* đạt tổng chi phí thấp nhất đồng thời giảm mạnh số node mở rộng so với BFS.
 
 ### 4.3. So sánh Local Search (Tối ưu thứ tự thu gom)
 | Thuật toán | Tổng chi phí ban đầu | Tổng chi phí sau tối ưu | Mức giảm (%) | Số vòng lặp | Thời gian (ms) |
 |---|---:|---:|---:|---:|---:|
 | Hill-Climbing | ... | ... | ... | ... | ... |
 | Simulated Annealing | ... | ... | ... | ... | ... |
-| Local Beam Search | ... | ... | ... | ... | ... |
 
 ### 4.4. So sánh CSP (Phân công đa robot)
 | Thuật toán | Số điểm rác / Số robot | Hợp lệ? | Số lần quay lui (Backtracks) | Thời gian (ms) |
 |---|---|---|---:|---:|
 | Backtracking | ... | ... | ... | ... |
-| Forward Checking / AC-3 | ... | ... | ... | ... |
-| Min-Conflicts | ... | ... | ... | ... |
+| Forward Checking | ... | ... | ... | ... |
 
 ### 4.5. Đánh giá Complex Environment & Adversarial Search
 | Kịch bản / Thuật toán | Tỷ lệ hoàn thành (%) | Số lần lập lại lộ trình | Số lần va chạm | Tổng quãng đường |
@@ -211,5 +205,5 @@
 
 | STT | Họ và tên | MSSV | Công việc đảm nhận | Mức độ hoàn thành | Tỷ lệ đóng góp |
 |---|---|---|---|---:|---:|
-| 1 | `[Thành viên A]` | `[...]` | `core/`, `maps/`, Uninformed, Local Search, Complex Env, Benchmark, Báo cáo (Ch. 1, 2.1, 2.3, 2.5, 4) | 100% | 50% |
-| 2 | `[Thành viên B]` | `[...]` | `ui/`, Informed (A\*), CSP, Adversarial, Tích hợp demo, Slide, Báo cáo (Ch. 2.2, 2.4, 2.6, 3, 5) | 100% | 50% |
+| 1 | `Tuấn (Thành viên A)` | `[...]` | `core/`, `maps/`, `benchmarks/`, 6 thuật toán (BFS, Greedy, Hill-Climbing, Backtracking, Online Re-planning, Alpha-Beta), Báo cáo (Ch. 1, phần A Ch. 2, Ch. 4) | 100% | 50% |
+| 2 | `Duy (Thành viên B)` | `[...]` | `ui/`, `main.py`, 6 thuật toán (DFS, A\*, Simulated Annealing, Forward Checking, Partially Observable, Expectimax), Slide & Video, Báo cáo (phần B Ch. 2, Ch. 3, Ch. 5) | 100% | 50% |

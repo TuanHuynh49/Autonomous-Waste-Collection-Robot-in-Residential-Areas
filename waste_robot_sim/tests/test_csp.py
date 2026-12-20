@@ -1,11 +1,11 @@
 """
-Unit test cho Nhóm 4: Constraint Satisfaction Problems (CSP)
-Người phụ trách: [Thành viên B]
-Lịch trình: Ngày 5 - Ngày 6
+Unit test cho Nhóm 4: CSP (Backtracking & Forward Checking)
+Phân công:
+- [Thành viên A - Tuấn]: viết test cho allocate_backtracking
+- [Thành viên B - Duy]:  viết test cho allocate_forward_checking
 
-Các test case cần viết trong file này:
-1. test_backtracking_satisfies_capacity_and_battery: Mọi robot được phân công đều thỏa ràng buộc dung tích rác & mức pin.
-2. test_forward_checking_reduces_backtracks: Forward Checking / AC-3 cho kết quả hợp lệ và số backtracks <= Backtracking thường.
-3. test_infeasible_assignment: Khi tổng rác vượt khả năng tất cả robot -> trả về feasible=False kèm reason rõ ràng.
-4. test_min_conflicts_valid_allocation: Kiểm tra phân công hợp lệ trên bản đồ nhiều điểm rác.
+Các test case cần viết:
+1. [A] test_backtracking_satisfies_capacity_and_battery: Mọi robot được phân công thỏa ràng buộc dung tích & pin.
+2. [B] test_forward_checking_reduces_backtracks: Kết quả hợp lệ và số backtracks <= Backtracking thường.
+3. [A/B] test_infeasible_assignment: Khi tổng rác vượt khả năng tất cả robot -> feasible=False kèm reason.
 """

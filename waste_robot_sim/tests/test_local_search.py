@@ -1,11 +1,11 @@
 """
-Unit test cho Nhóm 3: Local Search (Hill-Climbing, Simulated Annealing, Local Beam)
-Người phụ trách: [Thành viên A]
-Lịch trình: Ngày 5
+Unit test cho Nhóm 3: Local Search (Hill-Climbing & Simulated Annealing)
+Phân công:
+- [Thành viên A - Tuấn]: viết test cho hill_climbing
+- [Thành viên B - Duy]:  viết test cho simulated_annealing
 
-Các test case cần viết trong file này:
-1. test_hill_climbing_visits_all_trash: Kết quả visit_order chứa đúng và đủ tất cả trash_ids (không trùng, không thiếu).
-2. test_simulated_annealing_improves_or_matches_initial_order: Tổng chi phí sau tối ưu <= thứ tự ban đầu.
-3. test_local_beam_search_valid_output: Trả về OptimizationResult đầy đủ total_cost, iterations, runtime_ms.
-4. test_empty_or_single_trash_list: Xử lý sạch trường hợp 0 hoặc 1 điểm rác.
+Các test case cần viết:
+1. [A] test_hill_climbing_visits_all_trash: visit_order chứa đúng và đủ tất cả trash_ids.
+2. [B] test_simulated_annealing_improves_or_matches_initial: total_cost <= thứ tự ban đầu.
+3. [A/B] test_empty_or_single_trash_list: Xử lý sạch trường hợp 0 hoặc 1 điểm rác.
 """
