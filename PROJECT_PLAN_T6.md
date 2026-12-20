@@ -21,25 +21,25 @@
 
 ## 2. Cấu Trúc Thư Mục & Phân Công Ai Làm Folder Nào
 
-Để 2 người code song song không bị trùng file (tránh xung đột Git), mỗi thư mục được giao rõ người phụ trách chính:
+Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tài liệu lý thuyết & báo cáo giữ nguyên ở gốc (`Information/`, `docs/`, `specs/`). Để 2 người code song song không bị trùng file (tránh xung đột Git), mỗi thư mục/file được giao rõ người phụ trách chính:
 
 | Thư mục / File | Người phụ trách | Nội dung thực hiện |
 |---|---|---|
-| `core/` | **Thành viên A** | `config.py` (hằng số), `models.py` (Robot, TrashNode, Obstacle), `environment.py` (bản đồ lưới, luật pin/rác), `interfaces.py` (interface trả về chuẩn). |
-| `maps/` | **Thành viên A** | Bộ bản đồ test JSON (`map_small_10x10.json`, `20x20`, `30x30`, bản đồ khu nguy hiểm & nhiều robot). |
-| `algorithms/uninformed/` | **Thành viên A** | Nhóm 1: **BFS, DFS, UCS** (`search.py`). |
-| `algorithms/local_search/` | **Thành viên A** | Nhóm 3: **Hill-Climbing, Simulated Annealing, Local Beam** (`optimizer.py`). |
-| `algorithms/complex_env/` | **Thành viên A** | Nhóm 5: **Online Re-planning, Partially Observable** (`online_planner.py`). |
-| `benchmarks/` | **Thành viên A** | Script chạy thực nghiệm (`run_benchmarks.py`) & lưu bảng/biểu đồ vào `benchmarks/results/`. |
-| `algorithms/informed/` | **Thành viên B** | Nhóm 2: **Greedy Best-First, A\*** và hàm heuristic (`search.py`). |
-| `algorithms/csp/` | **Thành viên B** | Nhóm 4: **Backtracking, Forward Checking / AC-3, Min-Conflicts** (`allocator.py`). |
-| `algorithms/adversarial/` | **Thành viên B** | Nhóm 6: **Minimax, Alpha-Beta Pruning, Expectimax** (`adversarial_planner.py`). |
-| `ui/` | **Thành viên B** | Giao diện mô phỏng Pygame (`app.py`, `renderer.py`, `colors.py`): bản đồ, animation robot, đường đi, panel pin/rác, menu chọn kịch bản. |
-| `main.py` | **Thành viên B** | Entry point khởi chạy ứng dụng mô phỏng. |
-| `tests/` | **Cả 2 người** | Mỗi người tự viết unit test cho các module/thuật toán mình làm. |
-| `docs/` | **Cả 2 người** | Báo cáo cuối kỳ, slide thuyết trình, sơ đồ PEAS, video demo dự phòng. |
+| `waste_robot_sim/core/` | **Thành viên A** | `config.py`, `models.py`, `environment.py`, `interfaces.py`, `robot_controller.py`, `dynamic_sim.py`. |
+| `waste_robot_sim/maps/` | **Thành viên A** | Bộ bản đồ test JSON (`map_small_10x10.json`, `map_medium_20x20.json`, `30x30`...). |
+| `waste_robot_sim/algorithms/uninformed.py` | **Thành viên A** | Nhóm 1: **BFS, DFS, UCS**. |
+| `waste_robot_sim/algorithms/local_search.py` | **Thành viên A** | Nhóm 3: **Hill-Climbing, Simulated Annealing, Local Beam**. |
+| `waste_robot_sim/algorithms/complex_env.py` | **Thành viên A** | Nhóm 5: **Online Re-planning, Partially Observable**. |
+| `waste_robot_sim/benchmarks/` | **Thành viên A** | Script chạy thực nghiệm (`run_benchmarks.py`) & lưu bảng/biểu đồ vào `results/`. |
+| `waste_robot_sim/algorithms/informed.py` | **Thành viên B** | Nhóm 2: **Greedy Best-First, A\*** và hàm heuristic. |
+| `waste_robot_sim/algorithms/csp.py` | **Thành viên B** | Nhóm 4: **Backtracking, Forward Checking / AC-3, Min-Conflicts**. |
+| `waste_robot_sim/algorithms/adversarial.py` | **Thành viên B** | Nhóm 6: **Minimax, Alpha-Beta Pruning, Expectimax**. |
+| `waste_robot_sim/ui/` | **Thành viên B** | Giao diện mô phỏng Pygame (`app.py`, `renderer.py`, `controls.py`, `colors.py`). |
+| `waste_robot_sim/main.py` | **Thành viên B** | Entry point khởi chạy ứng dụng mô phỏng. |
+| `waste_robot_sim/tests/` | **Cả 2 người** | Mỗi người tự viết unit test cho các module/thuật toán mình làm. |
+| `docs/` & `Information/` | **Cả 2 người** | `Information/` chứa đề cương, sách & `REPORT_OUTLINE_T6.md`; `docs/` lưu báo cáo hoàn chỉnh, slide, video demo. |
 
-> **Lưu ý:** File `core/interfaces.py` là chuẩn giao tiếp chung giữa 2 người — chỉ sửa khi cả hai cùng thống nhất.
+> **Lưu ý:** File `waste_robot_sim/core/interfaces.py` là chuẩn giao tiếp chung giữa 2 người — chỉ sửa khi cả hai cùng thống nhất.
 
 ---
 
@@ -224,12 +224,12 @@ Tất cả các hàm dưới đây đã được tạo sẵn trong code; nếu m
 
 | File | Chữ ký hàm cố định | Kiểu trả về |
 |---|---|---|
-| `algorithms/uninformed/search.py` | `bfs(env, start, goal)`, `dfs(env, start, goal)`, `ucs(env, start, goal)` | `SearchResult` |
-| `algorithms/informed/search.py` | `manhattan_heuristic(a, b)` → `float`; `greedy_best_first(env, start, goal)`, `a_star(env, start, goal)` | `SearchResult` |
-| `algorithms/local_search/optimizer.py` | `hill_climbing(env, robot_id, trash_ids)`, `simulated_annealing(...)`, `local_beam_search(..., beam_width=3)` | `OptimizationResult` |
-| `algorithms/csp/allocator.py` | `allocate_backtracking(env)`, `allocate_forward_checking(env)`, `allocate_min_conflicts(env, max_steps=1000)` | `AllocationResult` |
-| `algorithms/complex_env/online_planner.py` | `online_replan_step(env, robot_id, goal)` | `SearchResult` |
-| `algorithms/adversarial/adversarial_planner.py` | `choose_move_alpha_beta(env, robot_id, goal, depth=3)`, `choose_move_expectimax(env, robot_id, goal, depth=3)` | `Position` |
+| `waste_robot_sim/algorithms/uninformed.py` | `bfs(env, start, goal)`, `dfs(env, start, goal)`, `ucs(env, start, goal)` | `SearchResult` |
+| `waste_robot_sim/algorithms/informed.py` | `manhattan_heuristic(a, b)` → `float`; `greedy_best_first(env, start, goal)`, `a_star(env, start, goal)` | `SearchResult` |
+| `waste_robot_sim/algorithms/local_search.py` | `hill_climbing(env, robot_id, trash_ids)`, `simulated_annealing(...)`, `local_beam_search(..., beam_width=3)` | `OptimizationResult` |
+| `waste_robot_sim/algorithms/csp.py` | `allocate_backtracking(env)`, `allocate_forward_checking(env)`, `allocate_min_conflicts(env, max_steps=1000)` | `AllocationResult` |
+| `waste_robot_sim/algorithms/complex_env.py` | `online_replan_step(env, robot_id, goal)` | `SearchResult` |
+| `waste_robot_sim/algorithms/adversarial.py` | `choose_move_alpha_beta(env, robot_id, goal, depth=3)`, `choose_move_expectimax(env, robot_id, goal, depth=3)` | `Position` |
 
 **Quy ước giá trị bên trong `SearchResult` (`core/interfaces.py`):**
 - `path`: danh sách đầy đủ `[start, ..., goal]`; rỗng `[]` nếu `found=False`; bằng `[start]` nếu `start == goal`.

@@ -60,28 +60,29 @@ specs/001-pathfinding-and-visualizer/
 ### Source Code (repository root)
 
 ```text
-main.py                                      # [Member B] App entry point
-core/                                        # [Member A] Existing shared environment & interfaces
-├── config.py
-├── models.py
-├── environment.py                           # Add safe JSON validation helper if needed
-└── interfaces.py
-algorithms/
-├── uninformed/
-│   └── search.py                            # [Member A] BFS, DFS, UCS implementations
-└── informed/
-    └── search.py                            # [Member A] manhattan_heuristic, Greedy, A*
-ui/                                          # [Member B] Interactive Pygame visualizer
-├── colors.py                                # Cell, overlay, and HUD color palette
-├── renderer.py                              # Grid, exploration wave, path, and sidebar HUD rendering
-└── app.py                                   # Pygame event loop, buttons, keyboard shortcuts, SimulationSession
-maps/                                        # [Member A] Residential test maps
-├── map_small_10x10.json                     # Existing 10x10 map
-└── map_medium_20x20.json                    # New 20x20 residential map with hazard zones
-tests/                                       # [Member A + B] Automated unit tests
-├── test_environment.py                      # Existing map loader tests
-├── test_uninformed.py                       # New BFS, DFS, UCS + edge-case tests
-└── test_informed.py                         # New Greedy, A* optimality & efficiency tests
+pytest.ini                                   # Configures pythonpath=waste_robot_sim
+waste_robot_sim/
+├── main.py                                  # [Member B] App entry point
+├── core/                                    # [Member A] Shared environment & interfaces
+│   ├── config.py
+│   ├── models.py
+│   ├── environment.py
+│   └── interfaces.py
+├── algorithms/
+│   ├── uninformed.py                        # [Member A] BFS, DFS, UCS
+│   └── informed.py                          # [Member B] manhattan_heuristic, Greedy, A*
+├── ui/                                      # [Member B] Interactive Pygame visualizer
+│   ├── colors.py
+│   ├── controls.py
+│   ├── renderer.py
+│   └── app.py
+├── maps/                                    # [Member A] Residential test maps
+│   ├── map_small_10x10.json
+│   └── map_medium_20x20.json
+└── tests/                                   # [Member A + B] Automated unit tests
+    ├── test_environment.py
+    ├── test_uninformed.py
+    └── test_informed.py
 ```
 
 **Structure Decision**: Use the existing modular repository layout established in `README.md` and `PROJECT_PLAN_T6.md` so Member A (`maps/`, `algorithms/uninformed/`, `algorithms/informed/`, `tests/test_uninformed.py`, `tests/test_informed.py`) and Member B (`ui/`, `main.py`) can implement in parallel without file conflicts.

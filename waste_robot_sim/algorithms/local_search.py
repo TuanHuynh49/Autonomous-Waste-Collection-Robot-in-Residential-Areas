@@ -5,7 +5,7 @@ Lịch trình: Ngày 4 - Ngày 5
 
 Nhiệm vụ cần làm trong file này:
 1. Xây dựng hàm tính tổng chi phí cho 1 thứ tự ghé thăm danh sách trash_ids
-   (gọi A* từ algorithms/informed/search.py để tính khoảng cách/chi phí thực tế).
+   (gọi A* từ algorithms/informed.py để tính khoảng cách/chi phí thực tế).
 2. hill_climbing(env, robot_id, trash_ids):
    - Sinh trạng thái lân cận bằng phép hoán đổi (swap) hoặc 2-opt trên thứ tự điểm rác.
    - Chọn trạng thái cải thiện tốt nhất cho tới khi đạt cực trị địa phương.
