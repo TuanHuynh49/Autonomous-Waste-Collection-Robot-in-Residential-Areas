@@ -14,21 +14,16 @@ Artificial Intelligence: A Modern Approach (4th ed.), Figure 4.2:
 """
 
 import time
-from typing import Dict, List, Tuple
+from typing import List
 
 from algorithms.informed.a_star import a_star
 from algorithms.uninformed.bfs import bfs
 from core.environment import ResidentialEnvironment
-from core.interfaces import OptimizationResult, Position
+from core.interfaces import OptimizationResult
 
 
-def _segment_cost(
-    env: ResidentialEnvironment,
-    a: Position,
-    b: Position,
-    cache: Dict[Tuple[Position, Position], float],
-) -> float:
-    """Tính chi phí di chuyển thực tế giữa 2 ô (ưu tiên A*, fallback sang BFS nếu A* chưa cài)."""
+def _segment_cost(env, a, b, cache):
+    """Tính chi phí di chuyển giữa 2 ô (ưu tiên A*, nếu A* chưa cài thì dùng BFS) và lưu vào cache."""
     key = (a, b)
     if key in cache:
         return cache[key]
@@ -43,15 +38,8 @@ def _segment_cost(
     return cost
 
 
-def _route_cost(
-    env: ResidentialEnvironment,
-    start_pos: Position,
-    order: List[str],
-    cache: Dict[Tuple[Position, Position], float],
-) -> float:
-    """Tính tổng chi phí lộ trình bắt đầu từ vị trí robot đi qua lần lượt các trash_id trong order."""
-    if not order:
-        return 0.0
+def _route_cost(env, start_pos, order, cache):
+    """Tính tổng chi phí khi robot đi từ start_pos qua lần lượt các điểm rác trong order."""
     total = 0.0
     cur = start_pos
     for tid in order:
@@ -64,16 +52,16 @@ def _route_cost(
     return total
 
 
-def _generate_successors(state: List[str]) -> List[List[str]]:
-    """Sinh tất cả trạng thái lân cận bằng phép hoán đổi cặp (swap) 2 vị trí bất kỳ."""
-    successors: List[List[str]] = []
+def _generate_neighbors(state):
+    """Sinh tất cả thứ tự lân cận bằng cách hoán đổi (swap) từng cặp vị trí."""
+    neighbors = []
     n = len(state)
     for i in range(n):
         for j in range(i + 1, n):
             nxt = list(state)
             nxt[i], nxt[j] = nxt[j], nxt[i]
-            successors.append(nxt)
-    return successors
+            neighbors.append(nxt)
+    return neighbors
 
 
 def hill_climbing(
@@ -82,23 +70,28 @@ def hill_climbing(
     """
     [Thành viên A - Tuấn] Steepest-Ascent Hill-Climbing (AIMA 4th Ed., Figure 4.2).
 
-    - Trạng thái (state): Hoán vị danh sách trash_ids biểu diễn thứ tự thu gom rác.
-    - Hàm giá trị VALUE(state) = -total_route_cost(state) (tối đa hóa VALUE <=> tối thiểu hóa chi phí).
-    - Phép sinh lân cận: Hoán đổi cặp (pairwise swap), mỗi vòng chọn lân cận có VALUE cao nhất.
-    - Điều kiện dừng: VALUE(neighbor) <= VALUE(current) (đạt cực trị địa phương).
-    - Độ phức tạp mỗi bước lặp: O(n^2) lân cận với n = len(trash_ids) (chi phí đoạn đường được cache).
+    - Trạng thái (state): Thứ tự danh sách trash_ids.
+    - Hàm mục tiêu VALUE(state) = -route_cost(state) (tối đa hóa VALUE <=> giảm tổng chi phí).
+    - Dừng khi không còn lân cận nào tốt hơn (đạt cực trị địa phương).
+    - Độ phức tạp mỗi vòng lặp: O(n^2) với n = len(trash_ids).
     """
     t0 = time.perf_counter()
 
     if robot_id not in env.robots:
         raise KeyError(f"Unknown robot_id: {robot_id}")
 
-    valid_ids = [tid for tid in trash_ids if tid in env.trash_nodes]
-    start_pos = env.robots[robot_id].position
-    cost_cache: Dict[Tuple[Position, Position], float] = {}
+    # Lọc các trash_id hợp lệ có trên bản đồ
+    valid_ids = []
+    for tid in trash_ids:
+        if tid in env.trash_nodes:
+            valid_ids.append(tid)
 
+    start_pos = env.robots[robot_id].position
+    cache = {}
+
+    # Nếu có 0 hoặc 1 điểm rác thì không cần đổi thứ tự
     if len(valid_ids) <= 1:
-        total = _route_cost(env, start_pos, valid_ids, cost_cache)
+        total = _route_cost(env, start_pos, valid_ids, cache)
         return OptimizationResult(
             algorithm="Hill-Climbing",
             visit_order=list(valid_ids),
@@ -109,22 +102,19 @@ def hill_climbing(
 
     # current <- problem.INITIAL
     current = list(valid_ids)
-    current_cost = _route_cost(env, start_pos, current, cost_cache)
+    current_cost = _route_cost(env, start_pos, current, cache)
     current_value = -current_cost
     iterations = 0
 
-    # while true do
     while True:
         iterations += 1
-        successors = _generate_successors(current)
-
-        # neighbor <- a highest-valued successor state of current
         best_neighbor = current
         best_cost = current_cost
         best_value = current_value
 
-        for candidate in successors:
-            cand_cost = _route_cost(env, start_pos, candidate, cost_cache)
+        # Tìm lân cận có VALUE cao nhất (tức tổng chi phí nhỏ nhất)
+        for candidate in _generate_neighbors(current):
+            cand_cost = _route_cost(env, start_pos, candidate, cache)
             cand_value = -cand_cost
             if cand_value > best_value:
                 best_neighbor = candidate
