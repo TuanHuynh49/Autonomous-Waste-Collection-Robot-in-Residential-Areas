@@ -21,87 +21,116 @@ Artificial Intelligence: A Modern Approach (4th ed.), Figure 6.5:
 """
 
 import time
-from typing import Dict, List, Optional
 
 from core.config import DEFAULT_BATTERY_COST_PER_STEP
 from core.environment import ResidentialEnvironment
-from core.interfaces import AllocationResult, Position
+from core.interfaces import AllocationResult
 
 
-def _manhattan(a: Position, b: Position) -> float:
+def _manhattan(a, b):
+    """Tính khoảng cách Manhattan giữa 2 ô."""
     return float(abs(a[0] - b[0]) + abs(a[1] - b[1]))
 
 
-def _estimate_robot_energy(
-    env: ResidentialEnvironment, robot_id: str, assigned_trash_ids: List[str]
-) -> float:
-    """Ước lượng năng lượng pin cần thiết để robot đi qua các điểm rác được phân công."""
-    robot = env.robots[robot_id]
-    cur = robot.position
-    total_steps = 0.0
-    for tid in assigned_trash_ids:
-        nxt = env.trash_nodes[tid].position
-        total_steps += _manhattan(cur, nxt)
-        cur = nxt
-    return total_steps * DEFAULT_BATTERY_COST_PER_STEP
-
-
-def _is_consistent(
-    env: ResidentialEnvironment,
-    var_trash_id: str,
-    robot_id: str,
-    assignment: Dict[str, str],
-) -> bool:
+def _is_consistent(env, trash_id, robot_id, assignment):
     """
-    Kiểm tra gán {var_trash_id = robot_id} có thỏa mãn mọi ràng buộc CSP hay không:
-    1. Ràng buộc dung tích rác: current_load + tổng rác được gán <= max_capacity.
-    2. Ràng buộc năng lượng pin: năng lượng ước lượng di chuyển <= battery hiện tại.
+    Kiểm tra khi gán thêm điểm rác trash_id cho robot_id có vi phạm ràng buộc nào không:
+    1. Ràng buộc dung tích rác: tổng rác của robot <= max_capacity.
+    2. Ràng buộc năng lượng pin: tổng năng lượng ước lượng <= battery hiện tại.
     """
     robot = env.robots[robot_id]
-    robot_trash = [tid for tid, rid in assignment.items() if rid == robot_id]
-    robot_trash.append(var_trash_id)
 
-    # Ràng buộc 1: Dung tích chứa rác
-    total_load = robot.current_load + sum(
-        env.trash_nodes[tid].amount for tid in robot_trash
-    )
+    # Lấy danh sách các điểm rác đã gán cho robot_id + điểm rác mới
+    robot_trash = []
+    for tid, rid in assignment.items():
+        if rid == robot_id:
+            robot_trash.append(tid)
+    robot_trash.append(trash_id)
+
+    # Kiểm tra ràng buộc 1: Dung tích thùng rác
+    total_load = robot.current_load
+    for tid in robot_trash:
+        total_load += env.trash_nodes[tid].amount
     if total_load > robot.max_capacity:
         return False
 
-    # Ràng buộc 2: Mức pin khả dụng
-    required_energy = _estimate_robot_energy(env, robot_id, robot_trash)
+    # Kiểm tra ràng buộc 2: Năng lượng pin ước lượng
+    cur_pos = robot.position
+    total_steps = 0.0
+    for tid in robot_trash:
+        nxt_pos = env.trash_nodes[tid].position
+        total_steps += _manhattan(cur_pos, nxt_pos)
+        cur_pos = nxt_pos
+
+    required_energy = total_steps * DEFAULT_BATTERY_COST_PER_STEP
     if required_energy > robot.battery:
         return False
 
     return True
 
 
+def _backtrack(env, variables, domain_robots, assignment, stats):
+    """Hàm đệ quy BACKTRACK(csp, assignment) đúng theo Figure 6.5 (AIMA 2020)."""
+    # if assignment is complete then return assignment
+    if len(assignment) == len(variables):
+        return dict(assignment)
+
+    # var <- SELECT-UNASSIGNED-VARIABLE(csp, assignment)
+    var = None
+    for tid in variables:
+        if tid not in assignment:
+            var = tid
+            break
+
+    # for each value in ORDER-DOMAIN-VALUES(csp, var, assignment) do
+    for robot_id in domain_robots:
+        if _is_consistent(env, var, robot_id, assignment):
+            # add {var = value} to assignment
+            assignment[var] = robot_id
+
+            result = _backtrack(env, variables, domain_robots, assignment, stats)
+            if result is not None:
+                return result
+
+            # remove {var = value} from assignment (quay lui)
+            del assignment[var]
+            stats["backtracks"] += 1
+
+    return None
+
+
 def allocate_backtracking(env: ResidentialEnvironment) -> AllocationResult:
     """
     [Thành viên A - Tuấn] CSP Backtracking Search (AIMA 4th Ed., Figure 6.5).
 
-    - Biến (Variables): Danh sách các điểm rác chưa thu gom (uncollected trash_ids).
-    - Miền giá trị (Domains): Danh sách các robot_id hiện có trong env.robots.
-    - Ràng buộc (Constraints): Dung tích thùng rác (max_capacity) & mức pin (battery).
+    - Biến (Variables): Các điểm rác chưa thu gom.
+    - Miền giá trị (Domains): Danh sách các robot_id.
+    - Ràng buộc (Constraints): Dung tích thùng rác & mức pin.
     - Độ phức tạp: Trường hợp xấu nhất O(d^n) với d = số robot, n = số điểm rác.
     """
     t0 = time.perf_counter()
 
-    variables: List[str] = [
-        tid for tid, node in env.trash_nodes.items() if not node.collected
-    ]
-    domain_robots: List[str] = list(env.robots.keys())
+    # Tập biến: chỉ lấy các điểm rác chưa thu gom
+    variables = []
+    for tid, node in env.trash_nodes.items():
+        if not node.collected:
+            variables.append(tid)
 
-    if not variables:
+    domain_robots = list(env.robots.keys())
+
+    if len(variables) == 0:
+        empty_assignments = {}
+        for rid in domain_robots:
+            empty_assignments[rid] = []
         return AllocationResult(
             algorithm="CSP-Backtracking",
             feasible=True,
-            assignments={rid: [] for rid in domain_robots},
+            assignments=empty_assignments,
             backtracks=0,
             runtime_ms=(time.perf_counter() - t0) * 1000.0,
         )
 
-    if not domain_robots:
+    if len(domain_robots) == 0:
         return AllocationResult(
             algorithm="CSP-Backtracking",
             feasible=False,
@@ -111,40 +140,8 @@ def allocate_backtracking(env: ResidentialEnvironment) -> AllocationResult:
             reason="No robots available for assignment.",
         )
 
-    backtracks = 0
-
-    def select_unassigned_variable(assignment: Dict[str, str]) -> str:
-        for var in variables:
-            if var not in assignment:
-                return var
-        raise RuntimeError("No unassigned variables left.")
-
-    def backtrack(assignment: Dict[str, str]) -> Optional[Dict[str, str]]:
-        nonlocal backtracks
-
-        # if assignment is complete then return assignment
-        if len(assignment) == len(variables):
-            return dict(assignment)
-
-        # var <- SELECT-UNASSIGNED-VARIABLE(csp, assignment)
-        var = select_unassigned_variable(assignment)
-
-        # for each value in ORDER-DOMAIN-VALUES(csp, var, assignment) do
-        for robot_id in domain_robots:
-            # if value is consistent with assignment then
-            if _is_consistent(env, var, robot_id, assignment):
-                # add {var = value} to assignment
-                assignment[var] = robot_id
-                result = backtrack(assignment)
-                if result is not None:
-                    return result
-                # remove {var = value} from assignment
-                del assignment[var]
-                backtracks += 1
-
-        return None
-
-    solution = backtrack({})
+    stats = {"backtracks": 0}
+    solution = _backtrack(env, variables, domain_robots, {}, stats)
     runtime_ms = (time.perf_counter() - t0) * 1000.0
 
     if solution is None:
@@ -152,12 +149,15 @@ def allocate_backtracking(env: ResidentialEnvironment) -> AllocationResult:
             algorithm="CSP-Backtracking",
             feasible=False,
             assignments={},
-            backtracks=backtracks,
+            backtracks=stats["backtracks"],
             runtime_ms=runtime_ms,
             reason="No feasible assignment satisfies robot capacity and battery constraints.",
         )
 
-    grouped: Dict[str, List[str]] = {rid: [] for rid in domain_robots}
+    # Gom kết quả theo dạng robot_id -> [danh sách trash_id]
+    grouped = {}
+    for rid in domain_robots:
+        grouped[rid] = []
     for tid, rid in solution.items():
         grouped[rid].append(tid)
 
@@ -165,6 +165,6 @@ def allocate_backtracking(env: ResidentialEnvironment) -> AllocationResult:
         algorithm="CSP-Backtracking",
         feasible=True,
         assignments=grouped,
-        backtracks=backtracks,
+        backtracks=stats["backtracks"],
         runtime_ms=runtime_ms,
     )
