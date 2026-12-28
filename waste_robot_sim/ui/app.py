@@ -1,33 +1,761 @@
 """
-Ứng dụng mô phỏng chính (Pygame Main Loop & SimulationSession)
-Người phụ trách: [Thành viên B]
-Lịch trình: Ngày 2 - Ngày 4 (Feature 001 - Phase 3, 4, 5, 6) & Ngày 9
-
-Nhiệm vụ cần làm trong file này:
-1. Lớp SimulationSession quản lý trạng thái phiên chạy:
-   - Tự quét danh sách file JSON trong maps/ (map_small_10x10.json, map_medium_20x20.json, ...).
-   - Lưu env hiện tại, active_robot_id, selected_target, selected_algorithm, last_result.
-   - Lưu tiến trình animation: explored_step, path_step, is_playing, steps_per_second (2..30), status_message.
-2. Kết nối bộ điều phối thuật toán:
-   - Phím/nút 1..5 gọi bfs, dfs, ucs (algorithms/uninformed.py) và greedy_best_first, a_star (algorithms/informed.py).
-   - Click chuột trái vào 1 ô đi được trên lưới để đổi mục tiêu (selected_target) và chạy lại thuật toán.
-3. Xử lý lỗi an toàn:
-   - Nếu file bản đồ thiếu hoặc sai định dạng JSON -> hiển thị banner báo lỗi trên HUD, không crash app.
+Ứng dụng mô phỏng chính (Pygame Main Loop & SimulationSession) tích hợp đủ 6 nhóm (12 thuật toán).
+Người phụ trách: [Thành viên B - Duy]
+Lịch trình: Ngày 2 - Ngày 10 (Tích hợp đầy đủ 6 nhóm AI & xử lý edge-cases).
 """
 
+from collections import deque
 from pathlib import Path
+import random
+import time
+from typing import Dict, List, Optional, Sequence
 
+from algorithms.adversarial import choose_move_alpha_beta, choose_move_expectimax
+from algorithms.complex_env import online_replan_step, partially_observable_step
+from algorithms.complex_env.partially_observable import create_unknown_grid
+from algorithms.csp import allocate_backtracking, allocate_forward_checking
+from algorithms.informed import a_star, greedy_best_first
+from algorithms.local_search import hill_climbing, simulated_annealing
+from algorithms.uninformed import bfs, dfs
+from core.config import (
+    CELL_CHARGE,
+    CELL_DUMP,
+    DEFAULT_BATTERY_COST_PER_STEP,
+)
+from core.dynamic_sim import step_dynamic_obstacles
 from core.environment import ResidentialEnvironment
+from core.interfaces import AllocationResult, OptimizationResult, Position, SearchResult
+from core.models import Robot
 
-DEFAULT_MAP = Path(__file__).resolve().parent.parent / "maps" / "map_small_10x10.json"
+MAPS_DIR = Path(__file__).resolve().parent.parent / "maps"
+MIN_STEPS_PER_SECOND = 2
+MAX_STEPS_PER_SECOND = 30
+DEFAULT_STEPS_PER_SECOND = 8
+
+STATIC_SEARCH_ALGOS = {
+    "BFS": bfs,
+    "DFS": dfs,
+    "Greedy": greedy_best_first,
+    "A*": a_star,
+}
+LOCAL_SEARCH_ALGOS = {
+    "Hill-Climbing": hill_climbing,
+    "Simulated Annealing": simulated_annealing,
+}
+CSP_ALGOS = {
+    "CSP-Backtracking": allocate_backtracking,
+    "CSP-ForwardChecking": allocate_forward_checking,
+}
+COMPLEX_ALGOS = {"Online-Replanning", "Partially-Observable"}
+ADVERSARIAL_ALGOS = {
+    "Alpha-Beta": choose_move_alpha_beta,
+    "Expectimax": choose_move_expectimax,
+}
+
+ALL_ALGORITHMS: List[str] = [
+    "BFS",
+    "DFS",
+    "Greedy",
+    "A*",
+    "Hill-Climbing",
+    "Simulated Annealing",
+    "CSP-Backtracking",
+    "CSP-ForwardChecking",
+    "Online-Replanning",
+    "Partially-Observable",
+    "Alpha-Beta",
+    "Expectimax",
+]
+
+
+def build_sample_path(
+    env: ResidentialEnvironment, start: Position, goal: Position
+) -> SearchResult:
+    """Tạo đường đi mẫu 4 hướng hợp lệ từ start đến goal."""
+    t0 = time.perf_counter()
+    if not env.is_passable(start, include_dynamic=False) or not env.is_passable(
+        goal, include_dynamic=False
+    ):
+        return SearchResult(
+            algorithm="Sample Path",
+            found=False,
+            runtime_ms=(time.perf_counter() - t0) * 1000.0,
+        )
+    if start == goal:
+        return SearchResult(
+            algorithm="Sample Path",
+            found=True,
+            path=[start],
+            visited_order=[start],
+            path_cost=0.0,
+            nodes_expanded=1,
+            runtime_ms=(time.perf_counter() - t0) * 1000.0,
+        )
+    frontier = deque([start])
+    parent: Dict[Position, Optional[Position]] = {start: None}
+    visited_order: List[Position] = []
+    while frontier:
+        current = frontier.popleft()
+        visited_order.append(current)
+        if current == goal:
+            path: List[Position] = []
+            node: Optional[Position] = goal
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            path.reverse()
+            cost = sum(env.step_cost(cell) for cell in path[1:])
+            return SearchResult(
+                algorithm="Sample Path",
+                found=True,
+                path=path,
+                visited_order=visited_order,
+                path_cost=cost,
+                nodes_expanded=len(visited_order),
+                runtime_ms=(time.perf_counter() - t0) * 1000.0,
+            )
+        for nxt in env.get_neighbors(current, include_dynamic=False):
+            if nxt not in parent:
+                parent[nxt] = current
+                frontier.append(nxt)
+    return SearchResult(
+        algorithm="Sample Path",
+        found=False,
+        visited_order=visited_order,
+        nodes_expanded=len(visited_order),
+        runtime_ms=(time.perf_counter() - t0) * 1000.0,
+    )
+
+
+class SimulationSession:
+    """
+    Quản lý toàn bộ trạng thái phiên mô phỏng cho đủ 6 nhóm (12 thuật toán) AI.
+    Tách biệt hoàn toàn khỏi vòng lặp Pygame để unit test chạy headless 100%.
+    """
+
+    def __init__(
+        self,
+        maps_dir: Optional[Path] = None,
+        map_paths: Optional[Sequence[Path]] = None,
+        env: Optional[ResidentialEnvironment] = None,
+        default_algorithm: str = "A*",
+        seed: int = 42,
+    ) -> None:
+        self._seed = seed
+        self.rng = random.Random(seed)
+
+        if map_paths is not None:
+            self.map_paths: List[Path] = [Path(p) for p in map_paths]
+        elif env is None:
+            target_dir = Path(maps_dir) if maps_dir is not None else MAPS_DIR
+            self.map_paths = sorted(target_dir.glob("*.json")) if target_dir.exists() else []
+        else:
+            self.map_paths = []
+
+        self.current_map_index: int = 0
+        self.env: Optional[ResidentialEnvironment] = None
+        self.active_robot_id: Optional[str] = None
+        self.selected_target: Optional[Position] = None
+        self.selected_algorithm: str = (
+            default_algorithm if default_algorithm in ALL_ALGORITHMS else "A*"
+        )
+
+        self.last_result: Optional[SearchResult] = None
+        self.last_optimization: Optional[OptimizationResult] = None
+        self.last_allocation: Optional[AllocationResult] = None
+        self.known_grid: Optional[List[List[int]]] = None
+        self.traveled_path: List[Position] = []
+        self.total_distance: float = 0.0
+        self.replan_total: int = 0
+
+        # Hàng đợi đường đi từng robot khi chạy chế độ CSP nhiều robot
+        self._csp_robot_paths: Dict[str, List[Position]] = {}
+        self._deadlock_ticks: int = 0
+
+        self.explored_step: int = 0
+        self.path_step: int = 0
+        self.is_playing: bool = False
+        self.steps_per_second: int = DEFAULT_STEPS_PER_SECOND
+        self.status_message: str = "Ready"
+        self.error_message: Optional[str] = None
+
+        if env is not None:
+            self._attach_environment(env)
+        elif self.map_paths:
+            self.load_map(0)
+        else:
+            self.error_message = "No map JSON files found in maps/ directory."
+            self.status_message = "Error"
+
+    @property
+    def current_map_name(self) -> str:
+        if not self.map_paths or not (0 <= self.current_map_index < len(self.map_paths)):
+            return "Custom" if self.env is not None else "None"
+        return self.map_paths[self.current_map_index].stem
+
+    @property
+    def active_robot(self) -> Optional[Robot]:
+        if self.env is None or self.active_robot_id is None:
+            return None
+        return self.env.robots.get(self.active_robot_id)
+
+    def _attach_environment(self, env: ResidentialEnvironment) -> None:
+        """Gắn 1 ResidentialEnvironment vào phiên chạy và khởi tạo thuật toán hiện tại."""
+        self.env = env
+        self.error_message = None
+        self.active_robot_id = next(iter(env.robots.keys()), None)
+        self.selected_target = next(
+            (t.position for t in env.trash_nodes.values() if not t.collected), None
+        )
+        self.rng = random.Random(self._seed)
+        self.run_selected_algorithm()
+
+    def load_map(self, index: int) -> bool:
+        """Tải bản đồ JSON theo chỉ số; xử lý lỗi an toàn để không crash ứng dụng."""
+        if not self.map_paths:
+            self.env = None
+            self.error_message = "No map JSON files available."
+            self.status_message = "Error"
+            return False
+
+        self.current_map_index = index % len(self.map_paths)
+        map_path = self.map_paths[self.current_map_index]
+
+        self._clear_run_state()
+        self.error_message = None
+
+        try:
+            env = ResidentialEnvironment.from_json(map_path)
+        except (FileNotFoundError, ValueError, KeyError, OSError) as exc:
+            self.env = None
+            self.active_robot_id = None
+            self.selected_target = None
+            self.error_message = f"{map_path.name}: {exc}"
+            self.status_message = "Error"
+            return False
+
+        self._attach_environment(env)
+        return True
+
+    def _clear_run_state(self) -> None:
+        self.is_playing = False
+        self.last_result = None
+        self.last_optimization = None
+        self.last_allocation = None
+        self.known_grid = None
+        self.traveled_path = []
+        self.total_distance = 0.0
+        self.replan_total = 0
+        self._csp_robot_paths = {}
+        self._deadlock_ticks = 0
+        self.explored_step = 0
+        self.path_step = 0
+
+    def select_algorithm(self, algo_name: str) -> bool:
+        """Chuyển thuật toán sang 1 trong 12 thuật toán thuộc 6 nhóm và chạy ngay."""
+        if algo_name not in ALL_ALGORITHMS:
+            return False
+        self.selected_algorithm = algo_name
+        self.run_selected_algorithm()
+        return True
+
+    def run_selected_algorithm(self) -> None:
+        """Chạy thuật toán đang chọn để chuẩn bị lộ trình/phân công cho phiên mô phỏng."""
+        self._clear_run_state()
+        if self.env is None:
+            self.status_message = "Error" if self.error_message else "Ready"
+            return
+
+        robot = self.active_robot
+        if robot is not None:
+            self.traveled_path = [robot.position]
+
+        algo = self.selected_algorithm
+
+        # Nhóm 1 & 2: Uninformed (BFS, DFS) & Informed (Greedy, A*)
+        if algo in STATIC_SEARCH_ALGOS:
+            if robot is None or self.selected_target is None:
+                self.status_message = "Ready"
+                return
+            result = STATIC_SEARCH_ALGOS[algo](self.env, robot.position, self.selected_target)
+            self.last_result = result
+            self.status_message = "Path Found" if result.found else "No Path Found"
+            return
+
+        # Nhóm 3: Local Search (Hill-Climbing, Simulated Annealing)
+        if algo in LOCAL_SEARCH_ALGOS:
+            if robot is None:
+                self.status_message = "Ready"
+                return
+            uncollected = [
+                tid for tid, t in self.env.trash_nodes.items() if not t.collected
+            ]
+            opt = LOCAL_SEARCH_ALGOS[algo](self.env, robot.robot_id, uncollected)
+            self.last_optimization = opt
+            combined_path, found = self._stitch_tour_path(robot.position, opt.visit_order)
+            self.last_result = SearchResult(
+                algorithm=opt.algorithm,
+                found=found,
+                path=combined_path,
+                visited_order=[],
+                path_cost=opt.total_cost if found else 0.0,
+                nodes_expanded=opt.iterations,
+                runtime_ms=opt.runtime_ms,
+            )
+            self.status_message = "Tour Ready" if found else "Unreachable Trash"
+            return
+
+        # Nhóm 4: CSP (Backtracking, Forward Checking)
+        if algo in CSP_ALGOS:
+            alloc = CSP_ALGOS[algo](self.env)
+            self.last_allocation = alloc
+            if not alloc.feasible:
+                self.status_message = "Infeasible"
+                return
+            for rid, tids in alloc.assignments.items():
+                if rid in self.env.robots:
+                    self.env.robots[rid].assigned_trash_ids = list(tids)
+                    tour_path, ok = self._stitch_tour_path(self.env.robots[rid].position, tids)
+                    self._csp_robot_paths[rid] = tour_path if ok else []
+            self.status_message = f"Feasible (BT={alloc.backtracks})"
+            return
+
+        # Nhóm 5: Complex Environment (Online Re-planning, Partially Observable)
+        if algo == "Online-Replanning":
+            if robot is None or self.selected_target is None:
+                self.status_message = "Ready"
+                return
+            res = online_replan_step(self.env, robot.robot_id, self.selected_target)
+            self.last_result = res
+            self.explored_step = len(res.visited_order)
+            self.replan_total = int(res.metadata.get("replan_count", 0))
+            self.status_message = "Online Ready" if res.found else "No Path Found"
+            return
+
+        if algo == "Partially-Observable":
+            if robot is None or self.selected_target is None:
+                self.status_message = "Ready"
+                return
+            self.known_grid = create_unknown_grid(self.env)
+            res = partially_observable_step(
+                self.env, robot.robot_id, self.selected_target, self.known_grid
+            )
+            self.last_result = res
+            self.explored_step = len(res.visited_order)
+            self.status_message = "Exploring (PO)" if res.found else "No Path Found"
+            return
+
+        # Nhóm 6: Adversarial Search (Alpha-Beta, Expectimax)
+        if algo in ADVERSARIAL_ALGOS:
+            self.status_message = f"{algo} Ready"
+
+    def _stitch_tour_path(
+        self, start: Position, trash_ids: List[str]
+    ) -> tuple:
+        """Nối các đoạn đường A* qua lần lượt các điểm rác trong danh sách."""
+        if self.env is None:
+            return [], False
+        if not trash_ids:
+            return [start], True
+
+        full_path: List[Position] = [start]
+        cur = start
+        for tid in trash_ids:
+            node = self.env.trash_nodes.get(tid)
+            if node is None:
+                continue
+            seg = a_star(self.env, cur, node.position)
+            if not seg.found:
+                return [], False
+            full_path.extend(seg.path[1:])
+            cur = node.position
+        return full_path, True
+
+    def select_target(self, pos: Position) -> bool:
+        """Đổi ô mục tiêu khi click chuột trái lên 1 ô đi được trên lưới."""
+        if self.env is None or not self.env.is_passable(pos, include_dynamic=False):
+            return False
+        self.selected_target = pos
+        self.run_selected_algorithm()
+        return True
+
+    def toggle_play(self) -> None:
+        """Bật / tạm dừng chế độ chạy tự động từng bước."""
+        if self.env is None:
+            return
+        if self.status_message in ("Reached Target", "Completed", "Out of Battery", "Deadlock Detected"):
+            self.reset_current_map()
+        self.is_playing = not self.is_playing
+        self.status_message = "Running" if self.is_playing else "Paused"
+
+    def step_once(self) -> bool:
+        """Thực hiện đúng 1 bước mô phỏng cho thuật toán đang chọn."""
+        if self.env is None:
+            return False
+
+        algo = self.selected_algorithm
+
+        if algo in STATIC_SEARCH_ALGOS or algo in LOCAL_SEARCH_ALGOS:
+            return self._step_static_or_tour()
+        if algo in CSP_ALGOS:
+            return self._step_csp_multi_robot()
+        if algo in COMPLEX_ALGOS:
+            return self._step_complex_env()
+        if algo in ADVERSARIAL_ALGOS:
+            return self._step_adversarial()
+        return False
+
+    def _step_static_or_tour(self) -> bool:
+        robot = self.active_robot
+        if robot is None or self.last_result is None:
+            return False
+
+        res = self.last_result
+
+        # Pha A: Mở rộng từng ô sóng duyệt
+        if self.explored_step < len(res.visited_order):
+            self.explored_step += 1
+            if not self.is_playing:
+                self.status_message = "Stepping (Explore)"
+            return True
+
+        if not res.found or not res.path:
+            self.is_playing = False
+            self.status_message = "No Path Found"
+            return False
+
+        # Pha B: Di chuyển robot từng bước dọc theo lộ trình
+        if self.path_step + 1 < len(res.path):
+            if robot.battery < DEFAULT_BATTERY_COST_PER_STEP:
+                self.is_playing = False
+                self.status_message = "Out of Battery"
+                return False
+
+            self.path_step += 1
+            next_pos = res.path[self.path_step]
+            self._move_robot_and_interact(robot, next_pos)
+
+            if self.path_step + 1 >= len(res.path):
+                self.is_playing = False
+                self.status_message = "Reached Target"
+            elif not self.is_playing:
+                self.status_message = "Stepping (Move)"
+            return True
+
+        self.is_playing = False
+        self.status_message = "Reached Target"
+        return False
+
+    def _step_csp_multi_robot(self) -> bool:
+        """Di chuyển đồng thời các robot theo kết quả phân công CSP (có phát hiện deadlock ngõ hẹp)."""
+        if self.env is None or self.last_allocation is None or not self.last_allocation.feasible:
+            self.is_playing = False
+            return False
+
+        any_remaining = False
+        any_moved = False
+        occupied = {r.position for r in self.env.robots.values()}
+
+        for rid, path in self._csp_robot_paths.items():
+            robot = self.env.robots.get(rid)
+            if robot is None or len(path) <= 1:
+                continue
+            any_remaining = True
+
+            if robot.battery < DEFAULT_BATTERY_COST_PER_STEP:
+                continue
+
+            next_pos = path[1]
+            # Chống đè nhau giữa 2 robot trong ngõ hẹp
+            if next_pos in occupied:
+                continue
+
+            occupied.discard(robot.position)
+            self._move_robot_and_interact(robot, next_pos)
+            occupied.add(robot.position)
+            self._csp_robot_paths[rid] = path[1:]
+            any_moved = True
+
+        if not any_remaining:
+            self.is_playing = False
+            self.status_message = "Completed"
+            return False
+
+        if not any_moved:
+            self._deadlock_ticks += 1
+            if self._deadlock_ticks >= 2:
+                self.is_playing = False
+                # Kiểm tra xem có phải hết pin tất cả không
+                if all(r.battery < DEFAULT_BATTERY_COST_PER_STEP for r in self.env.robots.values()):
+                    self.status_message = "Out of Battery"
+                else:
+                    self.status_message = "Deadlock Detected"
+                return False
+            return True
+
+        self._deadlock_ticks = 0
+        if not self.is_playing:
+            self.status_message = "Stepping (CSP)"
+        return True
+
+    def _step_complex_env(self) -> bool:
+        """Thực hiện 1 bước trong môi trường động (Online Re-planning / Partially Observable)."""
+        robot = self.active_robot
+        if self.env is None or robot is None or self.selected_target is None:
+            return False
+
+        if robot.position == self.selected_target:
+            self.is_playing = False
+            self.status_message = "Reached Target"
+            return False
+
+        if robot.battery < DEFAULT_BATTERY_COST_PER_STEP:
+            self.is_playing = False
+            self.status_message = "Out of Battery"
+            return False
+
+        # Cập nhật vật cản động
+        step_dynamic_obstacles(self.env, self.rng)
+
+        if self.selected_algorithm == "Online-Replanning":
+            prev_path = self.last_result.path if self.last_result and self.last_result.found else None
+            res = online_replan_step(
+                self.env, robot.robot_id, self.selected_target, current_path=prev_path
+            )
+            self.replan_total += int(res.metadata.get("replan_count", 0))
+        else:
+            if self.known_grid is None:
+                self.known_grid = create_unknown_grid(self.env)
+            res = partially_observable_step(
+                self.env, robot.robot_id, self.selected_target, self.known_grid
+            )
+
+        self.last_result = res
+        self.explored_step = len(res.visited_order)
+
+        if not res.found or len(res.path) < 2:
+            self.is_playing = False
+            self.status_message = "No Path Found"
+            return False
+
+        next_pos = res.path[1]
+        if not self.env.is_passable(next_pos, include_dynamic=True):
+            self.status_message = "Waiting (Blocked)"
+            return True
+
+        self._move_robot_and_interact(robot, next_pos)
+        if self.selected_algorithm == "Partially-Observable" and self.known_grid is not None:
+            # Cập nhật cảm biến ngay tại vị trí mới để fog-of-war mở ra tức thì
+            self.last_result = partially_observable_step(
+                self.env, robot.robot_id, self.selected_target, self.known_grid
+            )
+            self.explored_step = len(self.last_result.visited_order)
+
+        if robot.position == self.selected_target:
+            self.is_playing = False
+            self.status_message = "Reached Target"
+        elif not self.is_playing:
+            self.status_message = f"Stepping ({self.selected_algorithm})"
+        return True
+
+    def _step_adversarial(self) -> bool:
+        """Thực hiện 1 bước trong môi trường đối kháng (Alpha-Beta / Expectimax)."""
+        robot = self.active_robot
+        if self.env is None or robot is None or self.selected_target is None:
+            return False
+
+        if robot.position == self.selected_target:
+            self.is_playing = False
+            self.status_message = "Reached Target"
+            return False
+
+        if robot.battery < DEFAULT_BATTERY_COST_PER_STEP:
+            self.is_playing = False
+            self.status_message = "Out of Battery"
+            return False
+
+        choose_fn = ADVERSARIAL_ALGOS[self.selected_algorithm]
+        next_pos = choose_fn(self.env, robot.robot_id, self.selected_target, depth=3)
+
+        if next_pos != robot.position and self.env.is_passable(next_pos, include_dynamic=True):
+            self._move_robot_and_interact(robot, next_pos)
+
+        step_dynamic_obstacles(self.env, self.rng)
+
+        if robot.position == self.selected_target:
+            self.is_playing = False
+            self.status_message = "Reached Target"
+        elif not self.is_playing:
+            self.status_message = f"Stepping ({self.selected_algorithm})"
+        return True
+
+    def _move_robot_and_interact(self, robot: Robot, next_pos: Position) -> None:
+        """Di chuyển robot, trừ pin, cộng quãng đường và xử lý gom rác / đổ rác / sạc pin."""
+        if self.env is None:
+            return
+        robot.position = next_pos
+        robot.battery = max(0.0, robot.battery - DEFAULT_BATTERY_COST_PER_STEP)
+        if robot.robot_id == self.active_robot_id:
+            self.total_distance += self.env.step_cost(next_pos)
+            self.traveled_path.append(next_pos)
+
+        # Thu gom rác nếu đủ tải trọng (không vượt max_capacity)
+        for trash in self.env.trash_nodes.values():
+            if not trash.collected and trash.position == next_pos:
+                if robot.current_load + trash.amount <= robot.max_capacity:
+                    trash.collected = True
+                    robot.current_load += trash.amount
+
+        # Đổ rác tại điểm tập kết / sạc pin tại trạm sạc
+        r, c = next_pos
+        cell_code = self.env.grid[r][c]
+        if cell_code == CELL_DUMP:
+            robot.current_load = 0.0
+        elif cell_code == CELL_CHARGE:
+            robot.battery = robot.max_battery
+
+    def reset_current_map(self) -> None:
+        """Nạp lại bản đồ hiện tại về trạng thái ban đầu."""
+        if self.map_paths:
+            self.load_map(self.current_map_index)
+        else:
+            self.run_selected_algorithm()
+
+    def next_map(self) -> None:
+        """Chuyển sang bản đồ JSON tiếp theo trong thư mục maps/."""
+        if not self.map_paths:
+            return
+        self.load_map(self.current_map_index + 1)
+
+    def change_speed(self, delta: int) -> None:
+        """Tăng/giảm tốc độ chạy trong khoảng [2..30] bước/giây."""
+        self.steps_per_second = max(
+            MIN_STEPS_PER_SECOND,
+            min(MAX_STEPS_PER_SECOND, self.steps_per_second + delta),
+        )
 
 
 def run_app() -> None:
-    """Khởi chạy mô phỏng (TODO [Thành viên B]: thay bằng vòng lặp Pygame ở Ngày 2)."""
-    env = ResidentialEnvironment.from_json(DEFAULT_MAP)
-    print(
-        f"[T6 Simulator] Loaded map {env.rows}x{env.cols} | "
-        f"Robots: {len(env.robots)} | Trash: {len(env.trash_nodes)} | "
-        f"Dump stations: {len(env.dump_stations)} | Charge stations: {len(env.charge_stations)}"
+    """Khởi chạy cửa sổ mô phỏng Pygame tích hợp đầy đủ 6 nhóm (12 thuật toán)."""
+    import pygame
+    from ui.controls import build_algorithm_buttons, build_playback_buttons
+    from ui.renderer import SimulationRenderer
+
+    pygame.init()
+    window_w, window_h, sidebar_w = 1140, 780, 360
+    screen = pygame.display.set_mode((window_w, window_h))
+    pygame.display.set_caption("Project T6 - Autonomous Waste Collection Robot AI Simulator")
+    clock = pygame.time.Clock()
+
+    session = SimulationSession()
+    renderer = SimulationRenderer(
+        window_width=window_w,
+        window_height=window_h,
+        sidebar_width=sidebar_w,
     )
-    print("TODO (Ngày 2): Khởi tạo cửa sổ Pygame trong ui/app.py và ui/renderer.py.")
+
+    sx = window_w - sidebar_w + 14
+    sw = sidebar_w - 28
+    algo_buttons = build_algorithm_buttons(
+        x=sx,
+        y=renderer.ALGO_BUTTONS_Y,
+        width=sw,
+        on_select_algorithm=session.select_algorithm,
+    )
+    playback_buttons = build_playback_buttons(
+        x=sx,
+        y=renderer.PLAYBACK_BUTTONS_Y,
+        width=sw,
+        on_toggle_play=session.toggle_play,
+        on_step=session.step_once,
+        on_reset=session.reset_current_map,
+        on_next_map=session.next_map,
+        on_speed_down=lambda: session.change_speed(-2),
+        on_speed_up=lambda: session.change_speed(2),
+    )
+    all_buttons = algo_buttons + playback_buttons
+
+    key_to_algo = {
+        pygame.K_1: "BFS",
+        pygame.K_2: "DFS",
+        pygame.K_3: "Greedy",
+        pygame.K_4: "A*",
+        pygame.K_5: "Hill-Climbing",
+        pygame.K_6: "Simulated Annealing",
+        pygame.K_7: "CSP-Backtracking",
+        pygame.K_8: "CSP-ForwardChecking",
+        pygame.K_9: "Online-Replanning",
+        pygame.K_0: "Partially-Observable",
+        pygame.K_a: "Alpha-Beta",
+        pygame.K_e: "Expectimax",
+    }
+
+    step_accumulator = 0.0
+    anim_time = 0.0
+    running = True
+
+    while running:
+        dt = clock.tick(60) / 1000.0
+        anim_time += dt
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+                continue
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key in key_to_algo:
+                    session.select_algorithm(key_to_algo[event.key])
+                elif event.key == pygame.K_SPACE:
+                    session.toggle_play()
+                elif event.key == pygame.K_RIGHT:
+                    session.is_playing = False
+                    session.step_once()
+                elif event.key == pygame.K_r:
+                    session.reset_current_map()
+                elif event.key == pygame.K_m:
+                    session.next_map()
+                elif event.key in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS):
+                    session.change_speed(2)
+                elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
+                    session.change_speed(-2)
+                continue
+
+            button_clicked = False
+            for btn in all_buttons:
+                if btn.handle_event(event):
+                    button_clicked = True
+
+            if (
+                not button_clicked
+                and event.type == pygame.MOUSEBUTTONDOWN
+                and event.button == 1
+                and event.pos[0] < renderer.map_viewport_width
+            ):
+                grid_pos = renderer.pixel_to_grid(event.pos[0], event.pos[1], session.env)
+                if grid_pos is not None:
+                    session.select_target(grid_pos)
+
+        if session.is_playing:
+            step_interval = 1.0 / max(1, session.steps_per_second)
+            step_accumulator += dt
+            while step_accumulator >= step_interval and session.is_playing:
+                step_accumulator -= step_interval
+                session.step_once()
+        else:
+            step_accumulator = 0.0
+
+        # Đồng bộ trạng thái active cho các nút thuật toán và nút Start/Pause
+        for btn in algo_buttons:
+            btn.active = btn.tag == session.selected_algorithm
+        if playback_buttons:
+            playback_buttons[0].active = session.is_playing
+
+        renderer.render(
+            screen, session.env, session=session, buttons=all_buttons, anim_time=anim_time
+        )
+        pygame.display.flip()
+
+    pygame.quit()
