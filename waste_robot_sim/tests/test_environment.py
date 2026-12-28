@@ -31,6 +31,17 @@ def test_load_medium_map_20x20() -> None:
     assert len(env.find_cells(2)) > 0  # Có khu vực hạn chế/nguy hiểm
 
 
+def test_load_large_map_30x30() -> None:
+    env = ResidentialEnvironment.from_json(MAPS_DIR / "map_large_30x30.json")
+    assert env.rows == 30
+    assert env.cols == 30
+    assert len(env.robots) == 3
+    assert len(env.trash_nodes) == 8
+    assert len(env.dump_stations) == 2
+    assert len(env.charge_stations) == 2
+    assert len(env.find_cells(2)) > 0
+
+
 def test_reject_non_rectangular_grid(tmp_path: Path) -> None:
     bad_map = tmp_path / "bad_rect.json"
     bad_map.write_text(json.dumps({"grid": [[0, 0], [0]]}), encoding="utf-8")
