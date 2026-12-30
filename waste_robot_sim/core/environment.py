@@ -1,8 +1,10 @@
 """Môi trường bản đồ lưới khu dân cư (GridMap & Environment) - [Thành viên A]."""
 
+from collections import deque
 import json
+import random
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 from core.config import (
     CELL_CHARGE,
@@ -197,3 +199,192 @@ class ResidentialEnvironment:
             trash_nodes=trash_nodes,
             dynamic_obstacles=obstacles,
         )
+
+
+def generate_random_environment(
+    rows: int = 10,
+    cols: int = 10,
+    seed: Optional[int] = None,
+    num_pedestrians: Optional[int] = None,
+    num_vehicles: Optional[int] = None,
+) -> ResidentialEnvironment:
+    """
+    Sinh ngẫu nhiên 1 bản đồ khu dân cư hợp lệ (đảm bảo liên thông 100% bằng BFS):
+    - Đường vòng ngoài + các cụm nhà dân (CELL_WALL) xen kẽ đường phố.
+    - Trạm sạc (CELL_CHARGE) ở 2 góc đối diện, điểm tập kết (CELL_DUMP) ở 2 góc còn lại.
+    - Vùng nguy hiểm (CELL_RESTRICTED), điểm rác, robot và vật cản động tỷ lệ theo kích thước bản đồ.
+    """
+    rng = random.Random(seed)
+    rows = max(8, rows)
+    cols = max(8, cols)
+
+    grid: List[List[int]] = [[CELL_EMPTY for _ in range(cols)] for _ in range(rows)]
+
+    # 1. Đặt trạm sạc & điểm tập kết ở 4 góc bản đồ
+    grid[0][0] = CELL_CHARGE
+    grid[rows - 1][cols - 1] = CELL_CHARGE
+    grid[0][cols - 1] = CELL_DUMP
+    grid[rows - 1][0] = CELL_DUMP
+
+    # 2. Sinh các cụm nhà dân (1x2, 2x1, 2x2) bên trong lõi bản đồ (chừa vành đai ngoài làm đường)
+    target_walls = int(rows * cols * 0.24)
+    placed_walls = 0
+    attempts = 0
+    while placed_walls < target_walls and attempts < rows * cols * 4:
+        attempts += 1
+        br = rng.randint(1, rows - 2)
+        bc = rng.randint(1, cols - 2)
+        bh = rng.choice([1, 2])
+        bw = rng.choice([1, 2])
+        cells: List[Position] = []
+        for r in range(br, min(rows - 1, br + bh)):
+            for c in range(bc, min(cols - 1, bc + bw)):
+                if grid[r][c] == CELL_EMPTY:
+                    cells.append((r, c))
+        if not cells:
+            continue
+        for r, c in cells:
+            grid[r][c] = CELL_WALL
+        placed_walls += len(cells)
+
+    # 3. Kiểm tra liên thông bằng BFS từ (0, 0); các ô đường bị cô lập sẽ biến thành tường
+    reachable: Set[Position] = set()
+    q: deque = deque([(0, 0)])
+    reachable.add((0, 0))
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols:
+                if (nr, nc) not in reachable and grid[nr][nc] != CELL_WALL:
+                    reachable.add((nr, nc))
+                    q.append((nr, nc))
+
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == CELL_EMPTY and (r, c) not in reachable:
+                grid[r][c] = CELL_WALL
+
+    # Đảm bảo 4 góc trạm luôn thông thoáng
+    for sr, sc in ((0, 0), (rows - 1, cols - 1), (0, cols - 1), (rows - 1, 0)):
+        if (sr, sc) not in reachable:
+            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nr, nc = sr + dr, sc + dc
+                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == CELL_WALL:
+                    grid[nr][nc] = CELL_EMPTY
+                    reachable.add((nr, nc))
+
+    # 4. Rải 1 ít vùng nguy hiểm (CELL_RESTRICTED) trên các ô đường bên trong
+    road_cells = [
+        (r, c)
+        for (r, c) in reachable
+        if grid[r][c] == CELL_EMPTY
+    ]
+    rng.shuffle(road_cells)
+
+    num_hazards = max(2, int(len(road_cells) * 0.08))
+    hazard_candidates = [p for p in road_cells if 1 <= p[0] <= rows - 2 and 1 <= p[1] <= cols - 2]
+    for pos in hazard_candidates[:num_hazards]:
+        grid[pos[0]][pos[1]] = CELL_RESTRICTED
+
+    # 5. Quy mô robot / điểm rác / vật cản động theo kích thước bản đồ
+    if rows <= 12:
+        num_robots, max_bat, max_cap, sensor_r = 2, 100.0, 6.0, 3
+        num_trash, num_obs = 5, 2
+    elif rows <= 22:
+        num_robots, max_bat, max_cap, sensor_r = 3, 150.0, 8.0, 3
+        num_trash, num_obs = 8, 4
+    else:
+        num_robots, max_bat, max_cap, sensor_r = 4, 220.0, 10.0, 4
+        num_trash, num_obs = 12, 6
+
+    used: Set[Position] = {(0, 0), (rows - 1, cols - 1), (0, cols - 1), (rows - 1, 0)}
+
+    # Đặt robot gần các góc bản đồ trên ô đường trống
+    preferred_starts = [
+        (0, 1),
+        (rows - 1, cols - 2),
+        (rows // 2, cols // 2),
+        (1, cols - 1),
+    ]
+    robots: List[Robot] = []
+    for i in range(num_robots):
+        pos = preferred_starts[i] if i < len(preferred_starts) else None
+        if pos is None or pos not in reachable or pos in used or grid[pos[0]][pos[1]] != CELL_EMPTY:
+            pos = next(
+                (p for p in road_cells if p not in used and grid[p[0]][p[1]] == CELL_EMPTY),
+                (0, 0),
+            )
+        used.add(pos)
+        robots.append(
+            Robot(
+                robot_id=f"R{i + 1}",
+                position=pos,
+                battery=max_bat,
+                max_battery=max_bat,
+                max_capacity=max_cap,
+                sensor_radius=sensor_r,
+            )
+        )
+
+    # Đặt điểm rác (đảm bảo tổng khối lượng rác <= tổng tải trọng các robot để CSP khả thi)
+    trash_pool = [p for p in road_cells if p not in used and grid[p[0]][p[1]] == CELL_EMPTY]
+    rng.shuffle(trash_pool)
+    trash_nodes: List[TrashNode] = []
+    total_cap = num_robots * max_cap
+    used_trash_weight = 0.0
+    for i, pos in enumerate(trash_pool[:num_trash]):
+        remaining_slots = max(1, num_trash - i)
+        max_allowed = max(1.0, (total_cap - used_trash_weight) / remaining_slots)
+        amt = round(min(max_allowed, rng.choice([1.5, 2.0, 2.5])), 1)
+        used_trash_weight += amt
+        used.add(pos)
+        trash_nodes.append(
+            TrashNode(
+                trash_id=f"T{i + 1}",
+                position=pos,
+                amount=amt,
+                priority=rng.choice([1, 1, 2]),
+            )
+        )
+
+    # Đặt vật cản động (người đi bộ & phương tiện) theo số lượng tùy chọn hoặc mặc định
+    n_ped = max(0, num_pedestrians) if num_pedestrians is not None else (num_obs + 1) // 2
+    n_veh = max(0, num_vehicles) if num_vehicles is not None else num_obs // 2
+    obs_pool = [p for p in road_cells if p not in used and grid[p[0]][p[1]] == CELL_EMPTY]
+    rng.shuffle(obs_pool)
+    obstacles: List[DynamicObstacle] = []
+    idx_obs = 0
+    for _ in range(n_ped):
+        if idx_obs >= len(obs_pool):
+            break
+        pos = obs_pool[idx_obs]
+        idx_obs += 1
+        used.add(pos)
+        obstacles.append(
+            DynamicObstacle(
+                obstacle_id=f"O{len(obstacles) + 1}",
+                kind="pedestrian",
+                position=pos,
+            )
+        )
+    for _ in range(n_veh):
+        if idx_obs >= len(obs_pool):
+            break
+        pos = obs_pool[idx_obs]
+        idx_obs += 1
+        used.add(pos)
+        obstacles.append(
+            DynamicObstacle(
+                obstacle_id=f"O{len(obstacles) + 1}",
+                kind="vehicle",
+                position=pos,
+            )
+        )
+
+    return ResidentialEnvironment(
+        grid=grid,
+        robots=robots,
+        trash_nodes=trash_nodes,
+        dynamic_obstacles=obstacles,
+    )

@@ -12,17 +12,31 @@ MAP_SHADOW_COLOR: Color = (8, 13, 24)
 
 # Lưới đường phố & công trình khu dân cư
 GRID_LINE: Color = (203, 213, 225)
-CELL_EMPTY_COLOR: Color = (241, 245, 249)   # Mặt đường sáng sạch
-CELL_EMPTY_ALT: Color = (236, 242, 248)     # Hiệu ứng lát gạch nhẹ
+CELL_EMPTY_COLOR: Color = (229, 236, 244)   # Mặt đường nhựa sáng sạch
+CELL_EMPTY_ALT: Color = (224, 232, 241)     # Độ tương phản nhẹ giữa các ô đường
+ROAD_DASH_COLOR: Color = (255, 255, 255)    # Vạch kẻ phân làn trắng
+ROAD_CURB_COLOR: Color = (148, 163, 184)    # Viền vỉa hè cạnh dãy nhà
+LAWN_COLOR: Color = (167, 215, 167)         # Nền cỏ xanh dịu dưới khuôn viên nhà
+TREE_COLOR: Color = (34, 139, 87)           # Cây xanh trang trí góc sân
+TREE_HIGHLIGHT: Color = (74, 222, 128)
 CELL_WALL_COLOR: Color = (51, 65, 85)       # Mái nhà chính
 CELL_WALL_ACCENT: Color = (71, 85, 105)
 HOUSE_ROOFS: List[Color] = [
-    (71, 85, 105),    # Mái xám đá
-    (92, 107, 130),   # Mái xanh xám
-    (120, 82, 74),    # Mái ngói trầm
+    (168, 88, 68),    # Mái ngói cam đất ấm
+    (78, 102, 132),   # Mái xanh đá hiện đại
+    (112, 92, 128),   # Mái tím xám thanh lịch
+    (74, 118, 112),   # Mái xanh rêu dịu
 ]
-HOUSE_HIGHLIGHT: Color = (148, 163, 184)
+HOUSE_HIGHLIGHT: Color = (226, 232, 240)
 HOUSE_SHADOW: Color = (30, 41, 59)
+RULER_TEXT_COLOR: Color = (148, 163, 184)
+HOVER_CELL_COLOR: Color = (56, 189, 248)
+METRIC_ACCENTS: List[Color] = [
+    (56, 189, 248),   # Cyan
+    (99, 102, 241),   # Indigo
+    (16, 185, 129),   # Emerald
+    (245, 158, 11),   # Amber
+]
 
 CELL_RESTRICTED_COLOR: Color = (254, 226, 226)
 CELL_RESTRICTED_STRIPE: Color = (239, 68, 68)
