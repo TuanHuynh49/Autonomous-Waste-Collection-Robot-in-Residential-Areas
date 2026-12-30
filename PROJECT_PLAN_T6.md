@@ -53,56 +53,56 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
 
 #### Ngày 1: Khởi động, Phân tích bài toán & Chốt thiết kế
 - **Cùng làm:**
-  - [ ] Đọc kỹ yêu cầu đề T6 và đề cương môn học; chốt công nghệ (khuyên dùng **Python 3 + Pygame + Matplotlib**).
-  - [ ] Tạo Git repository (GitHub/GitLab), thống nhất cấu trúc thư mục (`core/`, `algorithms/`, `ui/`, `maps/`, `benchmarks/`).
-  - [ ] Thống nhất luật mô phỏng: chi phí di chuyển, mức tiêu hao pin, dung tích thùng rác, điểm tập kết, trạm sạc, khu vực hạn chế/nguy hiểm.
-  - [ ] Chốt **interface chuẩn** cho các thuật toán (input: trạng thái bản đồ, danh sách robot & điểm rác; output: lộ trình/phân công + metrics gồm `time_ms`, `nodes_expanded`, `path_cost`, `energy_used`).
+  - [x] Đọc kỹ yêu cầu đề T6 và đề cương môn học; chốt công nghệ (khuyên dùng **Python 3 + Pygame + Matplotlib**).
+  - [x] Tạo Git repository (GitHub/GitLab), thống nhất cấu trúc thư mục (`core/`, `algorithms/`, `ui/`, `maps/`, `benchmarks/`).
+  - [x] Thống nhất luật mô phỏng: chi phí di chuyển, mức tiêu hao pin, dung tích thùng rác, điểm tập kết, trạm sạc, khu vực hạn chế/nguy hiểm.
+  - [x] Chốt **interface chuẩn** cho các thuật toán (input: trạng thái bản đồ, danh sách robot & điểm rác; output: lộ trình/phân công + metrics gồm `time_ms`, `nodes_expanded`, `path_cost`, `energy_used`).
 - **Thành viên A:** Viết bản nháp mô tả PEAS, phân loại môi trường và đặc tả biểu diễn trạng thái.
 - **Thành viên B:** Khởi tạo khung project, cài đặt thư viện (`requirements.txt`) và phác thảo bố cục màn hình GUI.
 - **Đầu ra ngày 1:** Repo Git sẵn sàng + tài liệu chốt luật mô phỏng & interface.
 
 #### Ngày 2: Xây dựng Core Environment & Khung hiển thị cơ bản
 - **Thành viên A:**
-  - [ ] Code lớp `GridMap`, `Robot` (vị trí, pin, dung tích rác), `TrashNode`, `DumpStation`, `ChargeStation`, `Obstacle` (tĩnh & động).
-  - [ ] Tạo **4 bản đồ test chuẩn** (nhỏ `10x10`, vừa `20x20`, lớn `30x30`, bản đồ có khu vực nguy hiểm & nhiều robot) lưu dạng JSON/CSV.
+  - [x] Code lớp `GridMap`, `Robot` (vị trí, pin, dung tích rác), `TrashNode`, `DumpStation`, `ChargeStation`, `Obstacle` (tĩnh & động).
+  - [x] Tạo **3 bản đồ test chuẩn** (nhỏ `10x10`, vừa `20x20`, lớn `30x30`, có khu vực nguy hiểm & nhiều robot) lưu dạng JSON.
 - **Thành viên B:**
-  - [ ] Dựng cửa sổ Pygame cơ bản đọc dữ liệu từ `GridMap` và vẽ được lưới, tường, điểm rác, điểm tập kết, trạm sạc và robot.
-  - [ ] Tạo cơ chế chạy từng bước (step-by-step) và di chuyển robot theo 1 đường đi mẫu.
-- **Đầu ra ngày 2:** Chạy được ứng dụng mô phỏng tối giản với 4 bản đồ chuẩn.
+  - [x] Dựng cửa sổ Pygame cơ bản đọc dữ liệu từ `GridMap` và vẽ được lưới, tường, điểm rác, điểm tập kết, trạm sạc và robot.
+  - [x] Tạo cơ chế chạy từng bước (step-by-step) và di chuyển robot theo 1 đường đi mẫu.
+- **Đầu ra ngày 2:** Chạy được ứng dụng mô phỏng tối giản với 3 bản đồ chuẩn.
 
 #### Ngày 3: Nhóm 1 – Uninformed Search (`BFS` & `DFS`)
 - **Thành viên A (Tuấn):**
-  - [ ] Cài đặt **`bfs`** trong `waste_robot_sim/algorithms/uninformed.py` (dùng `deque`, trả về `SearchResult` đầy đủ `visited_order`, `path_cost`, `nodes_expanded`, `runtime_ms`).
-  - [ ] Viết unit test cho BFS trong `waste_robot_sim/tests/test_uninformed.py`.
+  - [x] Cài đặt **`bfs`** trong `waste_robot_sim/algorithms/uninformed/bfs.py` (dùng `deque`, trả về `SearchResult` đầy đủ `visited_order`, `path_cost`, `nodes_expanded`, `runtime_ms`).
+  - [x] Viết unit test cho BFS trong `waste_robot_sim/tests/test_uninformed.py`.
 - **Thành viên B (Duy):**
-  - [ ] Cài đặt **`dfs`** (dạng lặp dùng stack, chống lặp) trong `waste_robot_sim/algorithms/uninformed.py`.
-  - [ ] Viết unit test cho DFS trong `waste_robot_sim/tests/test_uninformed.py` và nối BFS/DFS lên giao diện Pygame.
+  - [x] Cài đặt **`dfs`** (dạng lặp dùng stack, chống lặp) trong `waste_robot_sim/algorithms/uninformed/dfs.py`.
+  - [x] Viết unit test cho DFS trong `waste_robot_sim/tests/test_uninformed.py` và nối BFS/DFS lên giao diện Pygame.
 - **Đầu ra ngày 3:** Xong Nhóm 1 (BFS & DFS), cả 2 người cùng test và so sánh trực quan.
 
 #### Ngày 4: Nhóm 2 – Informed Search (`Greedy` & `A*`)
 - **Thành viên A (Tuấn):**
-  - [ ] Cài đặt **`greedy_best_first`** trong `waste_robot_sim/algorithms/informed.py` + viết test trong `tests/test_informed.py`.
+  - [x] Cài đặt **`greedy_best_first`** trong `waste_robot_sim/algorithms/informed/greedy.py` + viết test trong `tests/test_informed.py`.
 - **Thành viên B (Duy):**
-  - [ ] Cài đặt **`manhattan_heuristic`** và **`a_star`** trong `waste_robot_sim/algorithms/informed.py` + viết test kiểm chứng A\* tối ưu chi phí (tránh khu nguy hiểm) và duyệt ít node hơn BFS.
-  - [ ] Nối đủ 4 thuật toán (BFS, DFS, Greedy, A\*) lên giao diện Pygame (`ui/app.py`, `ui/renderer.py`).
+  - [x] Cài đặt **`manhattan_heuristic`** và **`a_star`** trong `waste_robot_sim/algorithms/informed/a_star.py` + viết test kiểm chứng A\* tối ưu chi phí (tránh khu nguy hiểm) và duyệt ít node hơn BFS.
+  - [x] Nối đủ 4 thuật toán (BFS, DFS, Greedy, A\*) lên giao diện Pygame (`ui/app.py`, `ui/renderer.py`).
 - **Đầu ra ngày 4:** Hoàn thành Nhóm 1 & Nhóm 2, demo so sánh trực quan 4 thuật toán tìm đường.
 
 #### Ngày 5: Nhóm 3 – Local Search (`Hill-Climbing` & `Simulated Annealing`)
 - **Thành viên A (Tuấn):**
-  - [ ] Cài đặt **`hill_climbing`** (tối ưu thứ tự ghé thăm điểm rác dùng swap/2-opt) trong `waste_robot_sim/algorithms/local_search.py` + test.
-  - [ ] Hoàn thiện `core/robot_controller.py` (tự về điểm tập kết đổ rác khi đầy, về trạm sạc khi pin yếu).
+  - [x] Cài đặt **`hill_climbing`** (tối ưu thứ tự ghé thăm điểm rác dùng swap) trong `waste_robot_sim/algorithms/local_search/hill_climbing.py` + test.
+  - [x] Hoàn thiện `core/robot_controller.py` (tự về điểm tập kết đổ rác khi đầy, về trạm sạc khi pin yếu).
 - **Thành viên B (Duy):**
-  - [ ] Cài đặt **`simulated_annealing`** (có lịch giảm nhiệt để thoát cực trị địa phương) trong `waste_robot_sim/algorithms/local_search.py` + test so sánh với Hill-Climbing.
+  - [x] Cài đặt **`simulated_annealing`** (có lịch giảm nhiệt để thoát cực trị địa phương) trong `waste_robot_sim/algorithms/local_search/simulated_annealing.py` + test so sánh với Hill-Climbing.
 - **Đầu ra ngày 5:** Hoàn thành Nhóm 3 (Hill-Climbing vs Simulated Annealing) & logic quản lý pin/rác.
 
 #### Ngày 6: Nhóm 4 – Constraint Satisfaction (`Backtracking` & `Forward Checking`)
 - **Thành viên A (Tuấn):**
-  - [ ] Mô hình hóa ràng buộc CSP (dung tích rác, mức pin, phạm vi) và cài đặt **`allocate_backtracking`** trong `waste_robot_sim/algorithms/csp.py` + test.
-  - [ ] Chuẩn bị `core/dynamic_sim.py` (mô phỏng người đi bộ, phương tiện di chuyển) cho Tuần 2.
+  - [x] Mô hình hóa ràng buộc CSP (dung tích rác, mức pin, phạm vi) và cài đặt **`allocate_backtracking`** trong `waste_robot_sim/algorithms/csp/backtracking.py` + test.
+  - [x] Chuẩn bị `core/dynamic_sim.py` (mô phỏng người đi bộ, phương tiện di chuyển) cho Tuần 2.
 - **Thành viên B (Duy):**
-  - [ ] Cài đặt **`allocate_forward_checking`** trong `waste_robot_sim/algorithms/csp.py` + test chứng minh số lần quay lui (`backtracks`) ít hơn Backtracking thường.
+  - [x] Cài đặt **`allocate_forward_checking`** trong `waste_robot_sim/algorithms/csp/forward_checking.py` + test chứng minh số lần quay lui (`backtracks`) ít hơn Backtracking thường.
 - **Cùng làm (Cuối ngày 6 – Milestone Tuần 1):**
-  - [ ] Merge code vào nhánh `main`, đảm bảo **4/6 nhóm (8 thuật toán)** chạy ổn định và qua `pytest`.
+  - [x] Merge code vào nhánh `main`, đảm bảo **4/6 nhóm (8 thuật toán)** chạy ổn định và qua `pytest`.
 
 ---
 
@@ -110,53 +110,53 @@ Toàn bộ source code được gom gọn trong **`waste_robot_sim/`**, còn tà
 
 #### Ngày 7: Nhóm 5 – Complex Environment (`Online Re-planning` & `Partially Observable`)
 - **Thành viên A (Tuấn):**
-  - [ ] Cài đặt **`online_replan_step`** trong `waste_robot_sim/algorithms/complex_env.py`: khi xuất hiện vật cản động hoặc đường bị chặn trên lộ trình cũ, lập lại đường đi an toàn bằng A\*.
+  - [x] Cài đặt **`online_replan_step`** trong `waste_robot_sim/algorithms/complex_env/online_replanning.py`: khi xuất hiện vật cản động hoặc đường bị chặn trên lộ trình cũ, lập lại đường đi an toàn.
 - **Thành viên B (Duy):**
-  - [ ] Cài đặt **`partially_observable_step`** trong `waste_robot_sim/algorithms/complex_env.py`: robot chỉ quan sát trong bán kính `sensor_radius`, cập nhật dần bản đồ nội bộ khi di chuyển.
+  - [x] Cài đặt **`partially_observable_step`** trong `waste_robot_sim/algorithms/complex_env/partially_observable.py`: robot chỉ quan sát trong bán kính `sensor_radius`, cập nhật dần bản đồ nội bộ khi di chuyển.
 - **Đầu ra ngày 7:** Hoàn thành Nhóm 5 + test `tests/test_complex_env.py`.
 
 #### Ngày 8: Nhóm 6 – Adversarial Search (`Alpha-Beta Pruning` & `Expectimax`)
 - **Thành viên A (Tuấn):**
-  - [ ] Xây dựng hàm đánh giá trạng thái (`evaluate_state`) và cài đặt **`choose_move_alpha_beta`** (Minimax + cắt tỉa Alpha-Beta cho kịch bản tác nhân cản trở xấu nhất) trong `waste_robot_sim/algorithms/adversarial.py`.
+  - [x] Xây dựng hàm đánh giá trạng thái (`evaluate_state`) và cài đặt **`choose_move_alpha_beta`** (Minimax + cắt tỉa Alpha-Beta cho kịch bản tác nhân cản trở xấu nhất) trong `waste_robot_sim/algorithms/adversarial/alpha_beta.py`.
 - **Thành viên B (Duy):**
-  - [ ] Cài đặt **`choose_move_expectimax`** (tác nhân cản trở di chuyển theo xác suất ngẫu nhiên) trong `waste_robot_sim/algorithms/adversarial.py` + test so sánh độ an toàn với Alpha-Beta.
+  - [x] Cài đặt **`choose_move_expectimax`** (tác nhân cản trở di chuyển theo xác suất ngẫu nhiên) trong `waste_robot_sim/algorithms/adversarial/expectimax.py` + test so sánh độ an toàn với Alpha-Beta.
 - **Đầu ra ngày 8:** Hoàn thành đủ **6/6 nhóm (12 thuật toán)** theo đúng yêu cầu đề T6.
 
 #### Ngày 9: Tích hợp toàn hệ thống & Hoàn thiện GUI (Feature Freeze)
 - **Thành viên A:**
-  - [ ] Chuẩn hóa toàn bộ pipeline kết hợp (VD: CSP phân công → Local Search sắp xếp thứ tự → A\*/Online Search dẫn đường → Adversarial xử lý khi gặp tác nhân cản trở gần).
-  - [ ] Hỗ trợ xử lý kết nối giữa các thuật toán và lớp `Environment`.
+  - [x] Chuẩn hóa toàn bộ pipeline kết hợp (VD: CSP phân công → Local Search sắp xếp thứ tự → A\*/Online Search dẫn đường → Adversarial xử lý khi gặp tác nhân cản trở gần).
+  - [x] Hỗ trợ xử lý kết nối giữa các thuật toán và lớp `Environment`.
 - **Thành viên B:**
-  - [ ] Hoàn thiện giao diện điều khiển: menu chọn bản đồ, chọn thuật toán / chế độ demo cho từng nhóm trong 6 nhóm, thanh chỉnh tốc độ, nút Start/Pause/Reset.
-  - [ ] Hiển thị trực quan panel thông số thời gian thực: mức pin, lượng rác hiện tại/tối đa, tổng quãng đường, số node mở rộng, trạng thái robot.
+  - [x] Hoàn thiện giao diện điều khiển: menu chọn bản đồ, chọn thuật toán / chế độ demo cho từng nhóm trong 6 nhóm, thanh chỉnh tốc độ, nút Start/Pause/Reset.
+  - [x] Hiển thị trực quan panel thông số thời gian thực: mức pin, lượng rác hiện tại/tối đa, tổng quãng đường, số node mở rộng, trạng thái robot.
 - **Cùng làm (Cuối ngày 9 – Feature Freeze):**
-  - [ ] Chạy thử toàn bộ 6 chế độ demo trên 1 giao diện thống nhất.
+  - [x] Chạy thử toàn bộ 6 chế độ demo trên 1 giao diện thống nhất.
 
 #### Ngày 10: Chạy Thực nghiệm, Benchmark & Vẽ biểu đồ
 - **Thành viên A:**
-  - [ ] Viết script benchmark chạy tự động trên nhiều kích thước bản đồ và mức độ phức tạp (tĩnh/động, ít/nhiều robot).
-  - [ ] Thu thập bảng số liệu chuẩn (thời gian chạy, số node duyệt, độ dài đường đi, năng lượng tiêu thụ, số lần va chạm/hoàn thành).
-  - [ ] Xuất biểu đồ so sánh bằng `matplotlib` (lưu ảnh PNG chất lượng cao cho báo cáo & slide).
+  - [x] Viết script benchmark chạy tự động trên nhiều kích thước bản đồ và mức độ phức tạp (tĩnh/động, ít/nhiều robot).
+  - [x] Thu thập bảng số liệu chuẩn (thời gian chạy, số node duyệt, độ dài đường đi, năng lượng tiêu thụ, số lần va chạm/hoàn thành) cho đủ **12 thuật toán**.
+  - [x] Xuất biểu đồ so sánh bằng `matplotlib` (lưu ảnh PNG chất lượng cao cho báo cáo & slide).
 - **Thành viên B:**
-  - [ ] Kiểm thử giao diện trên các kịch bản edge-case: nhiều robot cùng đi vào ngõ hẹp (deadlock), điểm rác bị bao vây, robot hết pin giữa đường, rác vượt tải trọng.
-  - [ ] Ghi nhận danh sách bug và bắt đầu fix các lỗi hiển thị/logic.
+  - [x] Kiểm thử giao diện trên các kịch bản edge-case: nhiều robot cùng đi vào ngõ hẹp (deadlock), điểm rác bị bao vây, robot hết pin giữa đường, rác vượt tải trọng (`test_ui_session.py`).
+  - [x] Ghi nhận danh sách bug và fix các lỗi hiển thị/logic.
 - **Đầu ra ngày 10:** Bộ số liệu + biểu đồ thực nghiệm hoàn chỉnh.
 
 #### Ngày 11: Fix Bug Triệt Để & Đóng Gói Source Code (Code Freeze)
 - **Thành viên A:**
-  - [ ] Fix toàn bộ bug thuật toán và edge-case phát hiện ở ngày 10.
-  - [ ] Dọn dẹp code, thêm comment giải thích rõ các hàm thuật toán chính.
+  - [x] Fix toàn bộ bug thuật toán và edge-case phát hiện ở ngày 10.
+  - [x] Dọn dẹp code, thêm comment giải thích rõ các hàm thuật toán chính (đơn giản hóa Python + bám mã giả AIMA 2020).
 - **Thành viên B:**
-  - [ ] Fix toàn bộ bug GUI, hoàn thiện trải nghiệm người dùng khi demo.
-  - [ ] Viết file `README.md` chi tiết (cách cài môi trường, lệnh chạy app, lệnh chạy benchmark, cấu trúc thư mục).
+  - [x] Fix toàn bộ bug GUI, hoàn thiện trải nghiệm người dùng khi demo.
+  - [x] Viết file `README.md` chi tiết (cách cài môi trường, lệnh chạy app, lệnh chạy benchmark, cấu trúc thư mục).
 - **Cùng làm (Cuối ngày 11 – Code Freeze):**
-  - [ ] Đóng băng code, không thêm tính năng mới để tránh phát sinh lỗi sát ngày nộp.
+  - [x] Đóng băng code (**70/70 unit test `pytest` pass**), không thêm tính năng mới để tránh phát sinh lỗi sát ngày nộp.
 
 #### Ngày 12: Viết Báo Cáo Cuối Kỳ (Bản hoàn chỉnh)
 - **Thành viên A:**
-  - [ ] Viết Chương 1: Giới thiệu đề tài, mô hình hóa bài toán (PEAS, loại môi trường, không gian trạng thái).
-  - [ ] Viết cơ sở lý thuyết & cài đặt cho 6 thuật toán mình phụ trách (BFS, Greedy, Hill-Climbing, Backtracking, Online Re-planning, Alpha-Beta).
-  - [ ] Viết mục Kết quả thực nghiệm, chèn bảng/biểu đồ và phân tích ưu – nhược điểm từng cặp thuật toán.
+  - [x] Viết Chương 1: Giới thiệu đề tài, mô hình hóa bài toán (PEAS, 7 tính chất môi trường, 6 thành phần Search Problem).
+  - [x] Viết cơ sở lý thuyết & cài đặt cho 6 thuật toán mình phụ trách (BFS, Greedy, Hill-Climbing, Backtracking, Online Re-planning, Alpha-Beta).
+  - [ ] Cập nhật nốt số liệu 6 thuật toán của Duy (vừa chạy benchmark xong) & chèn biểu đồ vào Chương 4 Google Docs.
 - **Thành viên B:**
   - [ ] Viết cơ sở lý thuyết & cài đặt cho 6 thuật toán mình phụ trách (DFS, A\*, Simulated Annealing, Forward Checking, Partially Observable, Expectimax).
   - [ ] Viết mục Thiết kế kiến trúc hệ thống & hướng dẫn sử dụng sản phẩm mô phỏng (kèm ảnh chụp màn hình GUI).
